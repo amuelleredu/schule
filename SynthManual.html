@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anleitung: Mini-Synthesizer</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f4f4f2; --panel:#ffffff; --text:#1c1c1a; --muted:#5f5f5a; --line:#d8d8d2;
+  --accent:#d9480f; --tip:#fff4e6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#161614; --panel:#222220; --text:#ececE6; --muted:#a5a59d; --line:#3a3a36;
+    --accent:#ff922b; --tip:#2e2619;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161614; --panel:#222220; --text:#ececE6; --muted:#a5a59d; --line:#3a3a36;
+  --accent:#ff922b; --tip:#2e2619;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;font-size:16px;padding:16px;
+}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:4px 0 0}
+.lead{margin:0;color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h2 .n{
+  flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:14px;display:flex;align-items:center;justify-content:center;
+}
+p{margin:0 0 8px}
+p:last-child{margin-bottom:0}
+dl{margin:0}
+dt{font-weight:600;margin-top:8px}
+dd{margin:2px 0 0;color:var(--muted)}
+ul,ol{margin:0;padding-left:20px}
+li{margin:4px 0}
+.tip{background:var(--tip);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:15px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--muted);font-weight:600}
+.notes{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Anleitung: Mini-Synthesizer</h1>
+    <p class="lead">Mit diesem Synthesizer formst du Klänge selbst. Lies die Anleitung kurz durch, bevor du loslegst. Kopfhörer sind empfehlenswert.</p>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>Los geht’s</h2>
+    <ul>
+      <li>Die <b>8 weißen Tasten</b> ergeben eine Oktave: C – D – E – F – G – A – H – C.</li>
+      <li>Der Ton startet erst, wenn du eine Taste <b>antippst</b>.</li>
+      <li>Du kannst <b>mehrere Finger</b> gleichzeitig verwenden und so Akkorde spielen.</li>
+      <li>Am Computer kannst du auch die Tasten <b>A S D F G H J K</b> benutzen.</li>
+    </ul>
+    <div class="tip"><b>Kein Ton?</b> Prüfe die Lautstärke und schalte beim iPhone den Stummschalter (Schalter an der Seite) aus.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Wellenform (Klangfarbe)</h2>
+    <p>Die Wellenform bestimmt, <em>wie</em> ein Ton klingt – bei gleicher Tonhöhe.</p>
+    <div class="tbl">
+      <table>
+        <tr><th>Wellenform</th><th>Klang</th></tr>
+        <tr><td><b>Sine</b> (Sinus)</td><td>weich und rein, kaum Obertöne</td></tr>
+        <tr><td><b>Square</b> (Rechteck)</td><td>hohl, „nasal“, erinnert an Klarinette oder alte Videospiele</td></tr>
+        <tr><td><b>Saw</b> (Sägezahn)</td><td>hell und scharf, viele Obertöne, wie Streicher oder Blechbläser</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Hüllkurve: Attack und Release</h2>
+    <p>Die Hüllkurve bestimmt, wie sich die Lautstärke eines Tons über die Zeit entwickelt.</p>
+    <dl>
+      <dt>Attack (Einschwingzeit)</dt>
+      <dd>Wie lange der Ton braucht, bis er seine volle Lautstärke erreicht. <b>Kurz</b> = Ton setzt sofort ein (Klavier, Gitarre). <b>Lang</b> = Ton blendet sanft ein (Streicher).</dd>
+      <dt>Release (Ausklingzeit)</dt>
+      <dd>Wie lange der Ton nach dem <b>Loslassen</b> der Taste noch nachklingt. <b>Kurz</b> = Ton endet abrupt. <b>Lang</b> = Ton klingt langsam aus.</dd>
+    </dl>
+    <div class="tip">Solange du die Taste hältst, bleibt der Ton gleich laut.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Pitch-LFO (Vibrato)</h2>
+    <p>Ein <b>LFO</b> (Low Frequency Oscillator) ist ein zweiter, sehr langsamer Oszillator. Du hörst ihn nicht selbst, aber er lässt die Tonhöhe des Haupttons leicht auf und ab schwanken. Das nennt man <b>Vibrato</b>.</p>
+    <dl>
+      <dt>Rate</dt>
+      <dd>Wie schnell das Vibrato schwankt, gemessen in Hz (Schwingungen pro Sekunde).</dd>
+      <dt>Depth (Tiefe)</dt>
+      <dd>Wie stark die Tonhöhe schwankt, gemessen in Cent (ct). 100 ct entsprechen einem Halbton. Bei <b>0</b> ist das Vibrato ausgeschaltet.</dd>
+    </dl>
+    <div class="tip">Ein natürliches Vibrato wie bei Sängerinnen und Sängern hat etwa <b>5 Hz</b> und <b>10 bis 30 ct</b>.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>Aufgaben zum Ausprobieren</h2>
+    <ol>
+      <li>Spiele die Töne C – D – E – F – G zuerst mit <b>Sine</b>, dann mit <b>Saw</b>. Beschreibe den Unterschied in eigenen Worten.</li>
+      <li>Stelle einen <b>Klavier-ähnlichen</b> Klang ein (Attack kurz, Release mittel). Danach einen <b>Streicher-ähnlichen</b> Klang (Attack und Release lang).</li>
+      <li>Schalte das Vibrato ein (Rate 5 Hz, Depth etwa 20 ct). Wie verändert sich der Klang? Was passiert bei Rate 0,1 Hz und Depth 100 ct?</li>
+      <li>Spiele diese Melodie und wähle dafür den Klang, der dir am besten gefällt:
+        <p class="notes" style="margin-top:6px">E E F G | G F E D | C C D E | E D D</p>
+      </li>
+    </ol>
+    <div class="tip"><b>Tipp:</b> Dreh dein Handy ins Querformat – dann sind die Tasten größer.</div>
+  </section>
+</main>
+</body>
+</html>
