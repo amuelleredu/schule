@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Verhindert versehentliches Zoomen beim schnellen Tippen -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mobile Web Audio Synth</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* Verhindert Scrollen beim Wischen über Tasten */
+      background: #121214;
+      color: #f4f4f5;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Obere Steuerleiste */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #1e1e22;
+      border-bottom: 1px solid #2e2e34;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 100px;
+    }
+
+    label {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select {
+      background: #27272a;
+      color: #fff;
+      border: 1px solid #3f3f46;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    .octave-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .octave-buttons button {
+      flex: 1;
+      background: #27272a;
+      color: #fff;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .octave-buttons button:active {
+      background: #3f3f46;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 32px;
+      accent-color: #38bdf8;
+    }
+
+    /* Klaviatur nimmt den restlichen Bildschirm ein */
+    .keyboard-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      padding: 8px;
+      touch-action: none; /* Wichtig: Deaktiviert Browser-Gesten auf der Klaviatur */
+    }
+
+    .keyboard {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    .key {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 16px;
+      border-radius: 0 0 10px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.04s;
+    }
+
+    .white {
+      flex: 1;
+      height: 100%;
+      background: #fafafa;
+      color: #71717a;
+      border: 1px solid #d4d4d8;
+      margin: 0 1px;
+      z-index: 1;
+    }
+
+    .white.active {
+      background: #bae6fd;
+      border-color: #38bdf8;
+    }
+
+    /* Schwarze Tasten relativ positioniert, damit Wischen exakt erkannt wird */
+    .black {
+      position: absolute;
+      width: 8.5%;
+      height: 58%;
+      background: #18181b;
+      color: #a1a1aa;
+      border: 1px solid #09090b;
+      border-top: none;
+      z-index: 2;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    }
+
+    .black.active {
+      background: #0284c7;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <div class="control-group">
+      <label for="waveform">Sound</label>
+      <select id="waveform">
+        <option value="triangle" selected>Warm (Triangle)</option>
+        <option value="sine">Weich (Sine)</option>
+        <option value="sawtooth">Scharf (Saw)</option>
+        <option value="square">Retro (Square)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Oktave: <span id="oct-label">4</span></label>
+      <div class="octave-buttons">
+        <button id="oct-down" type="button">−</button>
+        <button id="oct-up" type="button">+</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label for="volume">Lautstärke: <span id="vol-label">50%</span></label>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+    </div>
+  </div>
+
+  <div class="keyboard-wrapper">
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <script>
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let masterGain = null;
+    let currentOctave = 4;
+
+    const waveformSelect = document.getElementById('waveform');
+    const volumeSlider = document.getElementById('volume');
+    const volLabel = document.getElementById('vol-label');
+    const octLabel = document.getElementById('oct-label');
+    const keyboardEl = document.getElementById('keyboard');
+
+    // Basis-Halbtöne ab C (0 bis 12) + Prozent-Position für schwarze Tasten
+    const noteDefs = [
+      { name: 'C',  semitone: 0,  type: 'white' },
+      { name: 'C#', semitone: 1,  type: 'black', left: '8.2%' },
+      { name: 'D',  semitone: 2,  type: 'white' },
+      { name: 'D#', semitone: 3,  type: 'black', left: '20.7%' },
+      { name: 'E
