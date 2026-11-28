@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano chords: C, F and G major</title>
+<style>
+:root{--bg:#eef3f6;--ink:#14232e;--muted:#4f6370;--card:#fff;--line:#c9d6de;--accent:#0b6e7f;--accent-ink:#fff;--ok:#1f7a45;--bad:#b0372a;--sel:#ffd24d;--okkey:#7fd6a0;--badkey:#f2a094}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a21;--ink:#e8f0f4;--muted:#9db1bd;--card:#18262f;--line:#2c414e;--accent:#5cc3d4;--accent-ink:#06222a;--ok:#6ccf94;--bad:#ff8f80;--sel:#e0b21f}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:20px 16px 40px}
+main{max-width:760px;margin:auto}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 4px}
+h2{font-size:1.25rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 16px}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 16px;flex-wrap:wrap}
+.steps li{padding:4px 12px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:.9rem}
+.steps li.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.steps li.done{color:var(--ok);border-color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.tip{border-left:4px solid var(--accent);padding:4px 12px;margin:8px 0;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.fb{min-height:1.6em;font-weight:600;margin:8px 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--accent-ink);font-weight:600}
+button:focus-visible,.k:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.chip{display:inline-block;padding:1px 9px;border-radius:6px;background:var(--line);font-weight:700}
+.piano{position:relative;display:flex;height:210px;max-width:720px;margin:0 auto 12px;user-select:none;touch-action:manipulation}
+.k{cursor:pointer}
+.w{flex:1;background:#fff;border:1px solid #1c2a33;border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;transition:background .12s}
+.b{position:absolute;top:0;width:6.4%;height:62%;background:#162029;border-radius:0 0 5px 5px;z-index:2;transform:translateX(-50%);transition:background .12s}
+.k::after{content:attr(data-n);display:none;font-weight:700;font-size:.95rem;color:#14232e}
+.b::after{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:.7rem;color:#fff}
+.k.labeled::after,body.names .k::after{display:block}
+.w.sel{background:var(--sel)}.b.sel{background:#b8860b}
+.w.ok{background:var(--okkey)}.b.ok{background:#1f7a45}
+.w.bad{background:var(--badkey)}.b.bad{background:#b0372a}
+.k.hint{box-shadow:inset 0 0 0 4px #0b6e7f}
+.k.down{filter:brightness(.82)}
+.opts{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:.92rem}
+.opts label{display:flex;gap:6px;align-items:center}
+select{font:inherit;padding:2px 6px;border-radius:6px}
+.chords{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.chords .card{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Build chords on the piano</h1>
+  <p class="sub">Find the keys C, F and G, then build a major chord on each one. Click any key to hear it.</p>
+  <ol class="steps" id="steps"></ol>
+  <section class="card" id="panel"></section>
+  <div class="piano" id="piano" aria-label="Piano keyboard"></div>
+  <div class="opts">
+    <label><input type="checkbox" id="showNames"> Show all note names</label>
+    <label>Note names: <select id="nameSys"><option value="int">C D E F G A B</option><option value="de">C D E F G A H</option></select></label>
+  </div>
+</main>
+
+<script>
+const PC=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const WHITE=[60,62,64,65,67,69,71,72,74,76];            // C4 … E5
+const BLACK=[[0,61],[1,63],[3,66],[4,68],[5,70],[7,73],[8,75]]; // after white key index
+const TARGETS=[
+  {n:'C',tip:'C is the white key directly to the left of a group of <b>two</b> black keys.'},
+  {n:'F',tip:'F is the white key directly to the left of a group of <b>three</b> black keys.'},
+  {n:'G',tip:'G sits between the <b>first and second</b> black key of the group of three.'}
+];
+const CHORDS=[
+  {name:'C major',notes:['C','E','G'],midi:[60,64,67],how:'Start on C, skip D, take E, skip F, take G.'},
+  {name:'F major',notes:['F','A','C'],midi:[65,69,72],how:'Start on F, skip G, take A, skip B, take C.'},
+  {name:'G major',notes:['G','B','D'],midi:[67,71,74],how:'Start on G, skip A, take B, skip C, take D.'}
+];
+const S={part:1,i:0,locked:false,hint:0,sel:new Set(),de:false};
+const keys={};
+const $=id=>document.getElementById(id);
+const disp=n=>S.de&&n==='B'?'H':n;
+const nm=m=>PC[m%12];
+
+/* ---------- sound ---------- */
+let ac;
+function tone(m,delay=0,dur=1.1){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.05);
+}
+function playChord(ms){ms.forEach((m,i)=>tone(m,i*.5,.9));ms.forEach(m=>tone(m,1.8,1.8));}
+
+/* ---------- keyboard ---------- */
+function makeKey(m,cls,left){
+  const d=document.createElement('div');
+  d.className='k '+cls;d.dataset.m=m;d.tabIndex=0;d.setAttribute('role','button');
+  d.setAttribute('aria-label','Piano key');
+  if(left!==undefined)d.style.left=left+'%';
+  d.addEventListener('pointerdown',e=>{e.preventDefault();press(m);});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press(m);}});
+  keys[m]=d;return d;
+}
+function buildPiano(){
+  const p=$('piano');
+  WHITE.forEach(m=>p.appendChild(makeKey(m,'w')));
+  BLACK.forEach(([i,m])=>p.appendChild(makeKey(m,'b',(i+1)*10)));
+  relabel();
+}
+function relabel(){Object.entries(keys).forEach(([m,el])=>el.dataset.n=disp(nm(+m)));}
+function clearKeys(){Object.values(keys).forEach(k=>k.classList.remove('sel','ok','bad','hint','labeled'));}
+function fb(msg,cls=''){const f=$('fb');if(f){f.textContent=msg;f.className='fb '+cls;}}
+function flashDown(m){const k=keys[m];k.classList.add('down');setTimeout(()=>k.classList.remove('down'),160);}
+
+/* ---------- interaction ---------- */
+function press(m){
+  tone(m);flashDown(m);
+  if(S.part===1)findKey(m);
+  else if(S.part===2)pickKey(m);
+}
+function findKey(m){
+  if(S.locked)return;
+  const t=TARGETS[S.i].n,k=keys[m];
+  if(nm(m)===t){
+    k.classList.add('ok','labeled');S.locked=true;
+    fb(`Correct, that is ${disp(t)}. The pattern repeats, so every ${disp(t)} on the keyboard looks the same.`,'ok');
+    $('next').hidden=false;
+  }else{
+    k.classList.add('bad');setTimeout(()=>k.classList.remove('bad'),700);
+    fb(`That is ${disp(nm(m))}. Try again: look for the black key groups.`,'bad');
+  }
+}
+function pickKey(m){
+  if(S.locked)return;
+  S.sel.has(m)?S.sel.delete(m):S.sel.add(m);
+  keys[m].classList.toggle('sel',S.sel.has(m));
+  fb(`${S.sel.size} of 3 keys selected.`);
+}
+function hint(){
+  S.hint++;
+  if(S.part===1){
+    const t=TARGETS[S.i].n;
+    Object.entries(keys).forEach(([m,el])=>{if(nm(+m)===t)el.classList.add('hint');});
+    fb('The outlined keys are the ones to look for.');
+  }else{
+    const c=CHORDS[S.i];
+    if(S.hint===1){fb('Hint: '+c.how.replace(/\b[A-G]\b/g,disp));}
+    else{
+      Object.entries(keys).forEach(([m,el])=>{if(c.notes.includes(nm(+m)))el.classList.add('hint');});
+      fb('The outlined keys are the notes of the chord. Pick one of each.');
+    }
+  }
+}
+function check(){
+  if(S.locked)return;
+  const c=CHORDS[S.i],got=[...S.sel].map(nm);
+  const right=c.notes.filter(n=>got.includes(n)).length;
+  if(got.length===3&&right===3){
+    S.locked=true;
+    S.sel.forEach(m=>{keys[m].classList.remove('sel');keys[m].classList.add('ok','labeled');});
+    fb(`Correct! ${c.name} = ${c.notes.map(disp).join(' – ')}. Listen to the notes one by one, then together.`,'ok');
+    $('next').hidden=false;$('chk').hidden=true;
+    playChord(c.midi);
+  }else{
+    fb(`${right} of 3 notes are right${got.length!==3?` (you picked ${got.length} keys)`:''}. Click a selected key again to remove it.`,'bad');
+  }
+}
+function replay(){
+  const c=CHORDS[S.i];
+  if(S.part===1){tone(WHITE.find(m=>nm(m)===TARGETS[S.i].n));}
+  else if(S.locked)playChord(c.midi);
+}
+function next(){
+  S.i++;S.locked=false;S.hint=0;S.sel.clear();clearKeys();
+  if(S.part===1&&S.i>=TARGETS.length){S.part=2;S.i=0;}
+  else if(S.part===2&&S.i>=CHORDS.length){S.part=3;S.i=0;}
+  render();
+}
+function showChord(i){
+  clearKeys();
+  CHORDS[i].midi.forEach(m=>keys[m].classList.add('ok','labeled'));
+  playChord(CHORDS[i].midi);
+}
+function restart(){S.part=1;S.i=0;S.locked=false;S.hint=0;S.sel.clear();clearKeys();render();}
+
+/* ---------- panel ---------- */
+function render(){
+  const names=['1. Find the keys','2. Build chords','3. Review'];
+  $('steps').innerHTML=names.map((n,i)=>`<li class="${S.part===i+1?'on':S.part>i+1?'done':''}">${n}</li>`).join('');
+  const p=$('panel');
+  if(S.part===1){
+    const t=TARGETS[S.i];
+    p.innerHTML=`<h2>Find the key <span class="chip">${disp(t.n)}</span> (${S.i+1} of 3)</h2>
+      <div class="tip">${t.tip}</div>
+      <p>Click a <b>${disp(t.n)}</b> on the keyboard.</p>
+      <div class="fb" id="fb"></div>
+      <div class="row"><button onclick="hint()">Hint</button><button onclick="replay()">Hear ${disp(t.n)}</button>
+      <button class="main" id="next" hidden onclick="next()">${S.i<2?'Next key':'Continue to chords'}</button></div>`;
+  }else if(S.part===2){
+    const c=CHORDS[S.i];
+    p.innerHTML=`<h2>Build the chord <span class="chip">${c.name}</span> (${S.i+1} of 3)</h2>
+      <div class="tip">A major chord has three notes: the root, then every other white key. For ${c.name} the notes are <b>${c.notes.map(disp).join(' – ')}</b>.</div>
+      <p>Select one key for each note, then press Check chord.</p>
+      <div class="fb" id="fb"></div>
+      <div class="row"><button class="main" id="chk" onclick="check()">Check chord</button><button onclick="hint()">Hint</button>
+      <button onclick="replay()">Hear chord</button>
+      <button class="main" id="next" hidden onclick="next()">${S.i<2?'Next chord':'Finish'}</button></div>`;
+  }else{
+    p.innerHTML=`<h2>Well done!</h2><p>You found C, F and G and built three major chords. Press a button to see and hear each chord.</p>
+      <div class="chords">${CHORDS.map((c,i)=>`<div class="card"><b>${c.name}</b><br>${c.notes.map(disp).join(' – ')}
+      <div class="row"><button class="main" onclick="showChord(${i})">Play</button></div></div>`).join('')}</div>
+      <div class="row"><button onclick="restart()">Start again</button></div>`;
+  }
+}
+
+$('showNames').onchange=e=>document.body.classList.toggle('names',e.target.checked);
+$('nameSys').onchange=e=>{S.de=e.target.value==='de';relabel();render();};
+buildPiano();render();
+</script>
+</body>
+</html>
