@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phantom of the Opera – Lernphase</title>
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--tx:#1d1a22;--mut:#6b6573;--ac:#8b1e3f;--ac2:#c9a227;--hl:#f3e3e8;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111a;--card:#201b29;--tx:#f1ecf5;--mut:#a79fb3;--ac:#e0708f;--ac2:#e6c75a;--hl:#35202b}}
+:root[data-theme="dark"]{--bg:#14111a;--card:#201b29;--tx:#f1ecf5;--mut:#a79fb3;--ac:#e0708f;--ac2:#e6c75a;--hl:#35202b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:clamp(18px,4.6vw,22px)/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#top{display:flex;gap:5px;padding:12px 16px 4px;max-width:640px;width:100%;margin:0 auto}
+#top i{flex:1;height:6px;border-radius:3px;background:var(--hl)}#top i.on{background:var(--ac)}
+#stage{flex:1;min-height:0;display:flex;max-width:640px;width:100%;margin:0 auto;padding:8px 16px}
+.s{display:none;flex:1;flex-direction:column;justify-content:center;overflow-y:auto;background:var(--card);border-radius:20px;padding:22px 20px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.s.on{display:flex}
+.tag{font-size:.7em;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+h1,h2{margin:0 0 .5em;color:var(--ac);line-height:1.2}h1{font-size:1.6em}h2{font-size:1.35em}
+p{margin:.4em 0}ul{padding-left:1.1em;margin:.3em 0}li{margin:.5em 0}
+.big{font-size:3.6em;text-align:center;line-height:1.1}
+.hero{background:linear-gradient(160deg,#2a0f1d,#8b1e3f);color:#fff;text-align:center}.hero h1{color:#fff}.hero .tag{color:#f0d9a0}
+.f{background:var(--hl);border-radius:14px;padding:12px 14px;margin:8px 0}.f b{color:var(--ac);font-size:1.2em}
+.q{background:var(--hl);border-radius:14px;padding:10px 14px;margin:8px 0}
+.task{border:3px solid var(--ac2)}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:70px;margin:12px 0}.stairs span{flex:1;background:var(--ac);border-radius:4px 4px 0 0}
+small{color:var(--mut)}
+#nav{display:flex;gap:12px;max-width:640px;width:100%;margin:0 auto;padding:8px 16px 14px}
+button{flex:1;min-height:54px;border:0;border-radius:14px;font:inherit;font-weight:600;background:var(--hl);color:var(--tx)}
+button#next{flex:2;background:var(--ac);color:#fff}button:disabled{opacity:.35}
+</style></head><body>
+<div id="top"></div>
+<div id="stage">
+
+<section class="s hero"><div class="big">🎭</div><div class="tag">Musik · Lernphase</div><h1>The Phantom of the Opera</h1><p>Das erfolgreichste Musical der Welt: Was steckt dahinter?</p><p><small style="color:#f0d9a0">Tippe auf „Weiter“ ▸</small></p></section>
+
+<section class="s"><div class="tag">1 · Steckbrief</div><h2>Die wichtigsten Fakten</h2>
+<div class="f"><b>1986</b> Uraufführung in London</div>
+<div class="f"><b>1988</b> Start am Broadway, New York</div>
+<div class="f"><b>Andrew Lloyd Webber</b> Komponist</div>
+<div class="f"><b>1910</b> Roman von Gaston Leroux</div></section>
+
+<section class="s"><div class="tag">2 · Handlung</div><h2>Worum geht’s?</h2>
+<ul><li>Ein „Phantom“ mit Maske lebt unter der <b>Pariser Oper</b>.</li>
+<li>Es ist besessen von der Sängerin <b>Christine</b> und will sie zum Star machen.</li>
+<li>Doch Christine liebt <b>Raoul</b>.</li>
+<li>Es wird ein Drama aus Liebe, Eifersucht und Angst.</li></ul></section>
+
+<section class="s"><div class="tag">3 · Genre</div><h2>Musical oder Oper?</h2>
+<div class="f"><b>🎼 Oper</b><br>Meist durchgesungen, klassischer Klang, Stimmen ohne Mikrofon</div>
+<div class="f"><b>🎤 Musical</b><br>Gesang + Sprechtext + Tanz, Pop- und Rock-Stile, mit Mikrofon</div>
+<p><i>Phantom</i> mischt beides: Es spielt in einer Oper, klingt aber oft nach Rock.</p></section>
+
+<section class="s"><div class="tag">4 · Der Titelsong</div><h2>Wie klingt er?</h2>
+<ul><li><b>Orgel:</b> dunkel, geheimnisvoll, bedrohlich</li>
+<li><b>Rock-Beat:</b> Schlagzeug holt Pop in die Oper</li>
+<li><b>Ostinato:</b> ein Muster in der Basslinie wird immer wiederholt</li></ul>
+<div class="stairs" role="img" aria-label="Skizze einer absteigenden, wiederholten Basslinie"><span style="height:90%"></span><span style="height:75%"></span><span style="height:60%"></span><span style="height:45%"></span><span style="height:90%"></span><span style="height:75%"></span><span style="height:60%"></span><span style="height:45%"></span></div>
+<small>Skizze: Das Muster geht nach unten und startet neu.</small></section>
+
+<section class="s"><div class="tag">5 · Stimmen</div><h2>Wer singt wie?</h2>
+<div class="f"><b>👩‍🎤 Christine</b><br>Sopran: hoch, hell, zart</div>
+<div class="f"><b>🎭 Phantom</b><br>tiefe, dunkle Männerstimme: Macht und Gefahr</div>
+<div class="f"><b>🧑 Raoul</b><br>helle, jugendliche Männerstimme</div>
+<p>Die Stimmfarbe erzählt mit.</p></section>
+
+<section class="s"><div class="tag">6 · Begriff</div><h2>Leitmotiv</h2>
+<p>Ein <b>Leitmotiv</b> ist ein kurzes Musikstück, das immer wiederkehrt und zu einer Figur oder Idee gehört.</p>
+<div class="f">Hörst du das Motiv, weiß das Publikum: <b>Das Phantom ist nah</b>, auch wenn man es nicht sieht.</div></section>
+
+<section class="s task"><div class="tag">7 · Hörauftrag</div><h2>Gleich im Unterricht: Achte darauf!</h2>
+<div class="q">1️⃣ <b>Instrumente:</b> Was kommt zuerst? Wann setzt der Beat ein?</div>
+<div class="q">2️⃣ <b>Dynamik &amp; Tempo:</b> lauter/leiser, schneller/langsamer?</div>
+<div class="q">3️⃣ <b>Stimmen:</b> Wer singt hoch, wer tief? Wie klingen sie?</div>
+<div class="q">4️⃣ <b>Stimmung:</b> drei passende Wörter</div></section>
+
+</div>
+<div id="nav"><button id="prev">◂ Zurück</button><button id="next">Weiter ▸</button></div>
+<script>
+var S=[].slice.call(document.querySelectorAll(".s")),top_=document.getElementById("top"),p=document.getElementById("prev"),n=document.getElementById("next"),i=0;
+S.forEach(function(){top_.appendChild(document.createElement("i"))});
+function go(k,skip){i=Math.max(0,Math.min(S.length-1,k));S.forEach(function(s,j){s.classList.toggle("on",j===i)});
+[].forEach.call(top_.children,function(d,j){d.classList.toggle("on",j<=i)});
+p.disabled=i===0;n.disabled=i===S.length-1;S[i].scrollTop=0;
+if(!skip){try{history.replaceState(null,"","#s"+(i+1))}catch(e){}}}
+function fromHash(){var m=/^#s(\d+)$/.exec(location.hash);go(m?+m[1]-1:0,true)}
+p.onclick=function(){go(i-1)};n.onclick=function(){go(i+1)};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1)});
+var x0=null;document.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
+document.addEventListener("touchend",function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>60)go(i+(d<0?1:-1))});
+window.addEventListener("hashchange",fromHash);fromHash();
+</script></body></html>
