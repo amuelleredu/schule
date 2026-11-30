@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bach – Präludium in C-Dur (Interaktive Lernreise)</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-soft: #efeae1;
+    --ink: #1e2329;
+    --muted: #5c6470;
+    --primary: #2b4c7e;
+    --primary-light: #e6eef8;
+    --accent: #c87d32;
+    --accent-light: #fbf1e6;
+    --green: #2e7d5b;
+    --green-light: #e5f4ed;
+    --border: #dcd6ca;
+    --shadow: 0 10px 30px rgba(30, 35, 41, 0.08);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--primary);
+  }
+
+  .brand span.badge {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 200px;
+    max-width: 360px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--surface-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    width: 11.1%;
+    transition: width 0.35s ease;
+  }
+
+  .step-counter {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .nav-pills {
+    max-width: 960px;
+    margin: 14px auto 0;
+    padding: 0 20px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pill:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .pill.done {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-light);
+  }
+
+  .pill.active.done {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  main {
+    flex: 1;
+    max-width: 960px;
+    width: 100%;
+    margin: 18px auto 32px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px 40px;
+    flex: 1;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .slide-card.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    line-height: 1.2;
+    margin: 0 0 12px;
+    color: var(--primary);
+  }
+
+  h2 {
+    font-size: 1.65rem;
+    line-height: 1.25;
+    margin: 0 0 16px;
+    color: var(--primary);
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  p {
+    font-size: 1.05rem;
+    margin: 0 0 16px;
+  }
+
+  .highlight-box {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    margin: 20px 0;
+  }
+
+  .reflection-box {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    margin: 24px 0 8px;
+  }
+
+  .reflection-box label {
+    display: block;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .reflection-box textarea {
+    width: 100%;
+    border: 1px solid #e2c9ad;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.96rem;
+    resize: vertical;
+    min-height: 68px;
+    background: #fff;
+  }
+
+  /* Interactive Elements */
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+    padding: 14px 18px;
+    background: var(--surface-soft);
+    border-radius: 12px;
+  }
+
+  button.action-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.1s ease, background 0.2s ease;
+  }
+
+  button.action-btn:hover {
+    background: #1f3961;
+  }
+
+  button.action-btn:active {
+    transform: scale(0.98);
+  }
+
+  button.action-btn.secondary {
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+
+  button.action-btn.secondary:hover {
+    background: var(--primary-light);
+  }
+
+  button.action-btn.accent {
+    background: var(--accent);
+  }
+
+  button.action-btn.accent:hover {
+    background: #ab6825;
+  }
+
+  /* Slide 2: Chord Stack */
+  .chord-demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+    margin: 22px 0;
+  }
+
+  .note-tower {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface-soft);
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .note-step {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 700;
+  }
+
+  .note-step:hover, .note-step.playing {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateX(4px);
+  }
+
+  .note-letter {
+    font-size: 1.35rem;
+    color: var(--primary);
+  }
+
+  /* Slide 3: 24 Keys Grid */
+  .keys-filter {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .keys-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .key-tile {
+    padding: 12px 8px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .key-tile.dur {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .key-tile.moll {
+    background: var(--surface-soft);
+    color: #3d4450;
+  }
+
+  .key-tile.home-key {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(200, 125, 50, 0.3);
+  }
+
+  .key-tile:hover {
+    transform: translateY(-2px);
+  }
+
+  .key-tile.dimmed {
+    opacity: 0.25;
+  }
+
+  /* Slide 4: Arpeggio Pattern */
+  .arpeggio-visual {
+    background: var(--surface-soft);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 18px 0;
+  }
+
+  .arpeggio-row {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .arp-cell {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 4px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.15rem;
+    position: relative;
+    transition: all 0.15s ease;
+  }
+
+  .arp-cell.active-note {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    transform: scale(1.07);
+  }
+
+  .arp-halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .half-tag {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  /* Slide 5: Interactive Listening Curve */
+  .canvas-box {
+    background: var(--surface-soft);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  #curveCanvas {
+    width: 100%;
+    height: 240px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: crosshair;
+    display: block;
+    touch-action: none;
+  }
+
+  .curve-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* Slide 6: Orgelpunkt */
+  .orgelpunkt-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    margin: 20px 0;
+  }
+
+  .takt-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .takt-num {
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .upper-chord {
+    background: var(--primary-light);
+    border: 1px solid #bfd3ee;
+    color: var(--primary);
+    border-radius: 8px;
+    padding: 12px 4px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .upper-chord.playing {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .bass-pedal {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    padding: 12px 4px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  /* Slide 7: 5 Etappen */
+  .stages-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .stage-card {
+    background: var(--surface-soft);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .stage-card:hover, .stage-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-3px);
+  }
+
+  .stage-takt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .stage-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+
+  .stage-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .stage-detail-panel {
+    background: var(--surface-soft);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 12px;
+    border-left: 4px solid var(--accent);
+  }
+
+  /* Slide 8: Timeline Bach -> Gounod */
+  .timeline-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 20px 0;
+  }
+
+  .era-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    background: var(--surface-soft);
+  }
+
+  .era-year {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+  }
+
+  .era-card.gounod .era-year {
+    background: var(--accent);
+  }
+
+  /* Slide 9: Quiz */
+  .quiz-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    background: var(--surface-soft);
+  }
+
+  .quiz-q {
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-opt {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--primary);
+  }
+
+  .quiz-opt.correct {
+    background: var(--green-light);
+    border-color: var(--green);
+    color: #164b34;
+    font-weight: 700;
+  }
+
+  .quiz-opt.wrong {
+    background: #fdeaea;
+    border-color: #c94a4a;
+    color: #7c2222;
+  }
+
+  /* Footer Navigation */
+  .slide-footer {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto 28px;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .slide-card { padding: 24px 20px; }
+    h1 { font-size: 1.7rem; }
+    h2 { font-size: 1.35rem; }
+    .chord-demo, .timeline-compare { grid-template-columns: 1fr; }
+    .keys-grid { grid-template-columns: repeat(4, 1fr); }
+    .stages-track { grid-template-columns: 1fr 1fr; }
+    .orgelpunkt-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span>🎼 Bach – Präludium in C-Dur</span>
+      <span class="badge">1722 · Lernreise</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="step-counter" id="stepCounter">Folie 1 von 9</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-pills" id="navPills" aria-label="Folienübersicht"></nav>
+
+<main>
+  <!-- FOLIE 1 -->
+  <section class="slide-card active" data-title="1. Einstieg">
+    <div class="slide-kicker">Folie 1 · Einführung</div>
+    <h1>Präludium in C-Dur</h1>
+    <p class="subtitle"><strong>Johann Sebastian Bach, 1722</strong><br>Eine Reise von zuhause weg und wieder heim</p>
+
+    <div class="highlight-box">
+      <p style="margin:0;"><strong>Worum geht es?</strong> In diesem interaktiven Lernmodul entdeckst du Schritt für Schritt, wie Bach allein mit gebrochenen Akkorden Spannung erzeugt – wie bei einer Reise, die sicher daheim beginnt, in die Ferne führt und am Ende wieder ruhig ankommt.</p>
+    </div>
+
+    <div class="audio-bar">
+      <button class="action-btn" onclick="playTakt1()">▶ Takt 1 anhören (Der Beginn der Reise)</button>
+      <span style="font-size:0.9rem; color:var(--muted);">Tipp: Du kannst die Folien mit den Buttons unten oder den Pfeiltasten (← / →) durchklicken.</span>
+    </div>
+  </section>
+
+  <!-- FOLIE 2 -->
+  <section class="slide-card" data-title="2. Zuhause & Tonika">
+    <div class="slide-kicker">Folie 2 · Musikalisches Zuhause</div>
+    <h2>Auch Musik hat ein Zuhause</h2>
+    <p>Zuhause heißt: <strong>Man ist angekommen, es ist ruhig, nichts fehlt.</strong></p>
+    <p>In einem Musikstück gibt es einen Akkord, der sich genauso anfühlt: die <strong>Tonika</strong>. In diesem Stück ist das der <strong>C-Dur-Akkord</strong> aus den Tönen <strong>C, E und G</strong>.</p>
+
+    <div class="chord-demo">
+      <div class="note-tower">
+        <div style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:4px;">Klicke auf die Töne des C-Dur-Akkords:</div>
+        <div class="note-step" id="note-G" onclick="playSingleNote(392.00, 'note-G')">
+          <span class="note-letter">G</span>
+          <span>Quinte (5. Ton)</span>
+        </div>
+        <div class="note-step" id="note-E" onclick="playSingleNote(329.63, 'note-E')">
+          <span class="note-letter">E</span>
+          <span>Terz (3. Ton)</span>
+        </div>
+        <div class="note-step" id="note-C" onclick="playSingleNote(261.63, 'note-C')">
+          <span class="note-letter">C</span>
+          <span>Grundton (Tonika)</span>
+        </div>
+      </div>
+
+      <div>
+        <p><strong>Hör den Unterschied:</strong></p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="action-btn" onclick="playCDurChord()">🎵 C-Dur-Akkord zusammen spielen</button>
+          <button class="action-btn secondary" onclick="playTensionVsHome()">⚡ Spannung (G7) → 🏠 Zuhause (C-Dur)</button>
+        </div>
+        <p style="font-size:0.9rem; color:var(--muted); margin-top:12px;">Spürst du, wie sich die Spannung beim letzten Akkord auflöst? Das ist das Gefühl der Tonika.</p>
+      </div>
+    </div>
+
+    <div class="reflection-box">
+      <label for="homeInput">Frage zum Nachdenken: Wann fühlt sich für dich etwas wie Heimkommen an?</label>
+      <textarea id="homeInput" placeholder="Deine Gedanken dazu (bleiben lokal im Browser gespeichert)..."></textarea>
+    </div>
+  </section>
+
+  <!-- FOLIE 3 -->
+  <section class="slide-card" data-title="3. Wohltemperiertes Klavier">
+    <div class="slide-kicker">Folie 3 · Hintergründe & Sammlung</div>
+    <h2>Das allererste Stück einer berühmten Sammlung</h2>
+    <p><strong>Johann Sebastian Bach (1685–1750)</strong> ist einer der bekanntesten Komponisten des Barock.</p>
+    <p><strong>1722</strong> stellte er das <strong>„Wohltemperierte Klavier“</strong> zusammen: <strong>24 Paare aus Präludium und Fuge</strong>, eines für jede Dur- und Molltonart.</p>
+    <p>Ein <strong>Präludium</strong> ist ein Vorspiel. Unser Präludium in C-Dur steht ganz am Anfang.</p>
+
+    <div class="keys-filter">
+      <button class="action-btn secondary" onclick="filterKeys('all')">Alle 24 Tonarten</button>
+      <button class="action-btn secondary" onclick="filterKeys('dur')">Nur Dur (Großbuchstaben)</button>
+      <button class="action-btn secondary" onclick="filterKeys('moll')">Nur Moll (Kleinbuchstaben)</button>
+    </div>
+
+    <div class="keys-grid" id="keysGrid"></div>
+    <p style="font-size:0.9rem; color:var(--muted); text-align:center;"><strong>24 Tonarten:</strong> Großbuchstabe = Dur, klein = Moll · Orange markiert: <strong>C-Dur</strong> (Nr. 1 der Sammlung).</p>
+  </section>
+
+  <!-- FOLIE 4 -->
+  <section class="slide-card" data-title="4. Gebrochener Akkord">
+    <div class="slide-kicker">Folie 4 · Aufbau eines Taktes</div>
+    <h2>Keine Melodie: Jeder Takt ist ein einziger Akkord</h2>
+    <p>Die Töne des Akkords erklingen nacheinander, das nennt man einen <strong>gebrochenen Akkord</strong> (Arpeggio). In jedem Takt läuft <strong>dasselbe Muster zweimal</strong> ab. Nur der Akkord wechselt von Takt zu Takt.</p>
+
+    <div class="arpeggio-visual">
+      <div style="font-weight:700; margin-bottom:10px; color:var(--primary);">Takt 1 (C-Dur-Akkord in 8 Sechzehntel-Schritten):</div>
+      <div class="arpeggio-row" id="arpRow">
+        <div class="arp-cell" data-idx="0">C</div>
+        <div class="arp-cell" data-idx="1">E</div>
+        <div class="arp-cell" data-idx="2">G</div>
+        <div class="arp-cell" data-idx="3">C'</div>
+        <div class="arp-cell" data-idx="4">E'</div>
+        <div class="arp-cell" data-idx="5">G</div>
+        <div class="arp-cell" data-idx="6">C'</div>
+        <div class="arp-cell" data-idx="7">E'</div>
+      </div>
+      <div class="arp-halves">
+        <div class="half-tag">1. Hälfte: Muster (C – E – G – C' – E')</div>
+        <div class="half-tag">2. Hälfte: dasselbe noch einmal (G – C' – E')</div>
+      </div>
+    </div>
+
+    <div class="audio-bar">
+      <button class="action-btn" onclick="playAnimatedTakt1()">▶ Muster animiert abspielen (Takt 1)</button>
+      <button class="action-btn secondary" onclick="playTakt1And2()">▶ Takt 1 → Takt 2 (Akkordwechsel hören)</button>
+    </div>
+  </section>
+
+  <!-- FOLIE 5 -->
+  <section class="slide-card" data-title="5. Hör-Kurve (35 Takte)">
+    <div class="slide-kicker">Folie 5 · Aktives Hören</div>
+    <h2>Hören: Wie weit ist die Musik von zuhause weg?</h2>
+    <p><strong>35 Takte sind 35 Stationen.</strong> Zeichne beim Hören (oder nach deinem Gefühl) eine Linie von links nach rechts: Wann ist die Musik ruhig und zuhause, wann entfernt sie sich und baut Spannung auf?</p>
+
+    <div class="canvas-box">
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:700; margin-bottom:6px;">
+        <span style="color:var(--accent);">↑ weit weg, gespannt</span>
+        <span style="color:var(--muted);">Ziehe mit Maus oder Finger über das Feld</span>
+      </div>
+      <canvas id="curveCanvas" width="840" height="240"></canvas>
+      <div class="curve-labels">
+        <span>Takt 1 (zuhause, ruhig)</span>
+        <span>Takt 18</span>
+        <span>Takt 35 (zuhause, ruhig)</span>
+      </div>
+    </div>
+
+    <div class="audio-bar">
+      <button class="action-btn" onclick="playJourneyPreview()">▶ Kurzreise durch alle Etappen anhören</button>
+      <button class="action-btn secondary" onclick="showSolutionCurve()">👁️ Musterlösung einblenden</button>
+      <button class="action-btn secondary" onclick="clearCanvas()">↺ Zeichnung löschen</button>
+    </div>
+  </section>
+
+  <!-- FOLIE 6 -->
+  <section class="slide-card" data-title="6. Orgelpunkt & Dominante">
+    <div class="slide-kicker">Folie 6 · Spannung vor der Rückkehr</div>
+    <h2>Vor der Haustür: der lange Ton G im Bass</h2>
+    <p>Ab <strong>Takt 24</strong> bleibt der tiefste Ton acht Takte lang auf <strong>G</strong> liegen. Einen solchen liegenden Basston nennt man <strong>Orgelpunkt</strong>.</p>
+    <p>Darüber wechseln die Akkorde weiter. Der Akkord auf <strong>G</strong> heißt <strong>Dominante</strong>. Er ist der engste Nachbar von C-Dur und drängt dorthin zurück.</p>
+
+    <div class="orgelpunkt-grid" id="orgelpunktGrid"></div>
+
+    <div class="audio-bar">
+      <button class="action-btn accent" onclick="playOrgelpunktSequence()">▶ Takte 24–32 anhören (G-Orgelpunkt → Auflösung nach C)</button>
+      <span style="font-size:0.88rem; color:var(--muted);">Klicke auf einzelne Takte oben, um den Akkord über dem tiefen G zu hören.</span>
+    </div>
+  </section>
+
+  <!-- FOLIE 7 -->
+  <section class="slide-card" data-title="7. Die 5 Etappen">
+    <div class="slide-kicker">Folie 7 · Dramaturgie der Reise</div>
+    <h2>Die ganze Reise in fünf Etappen</h2>
+    <p>Klicke auf die einzelnen Etappen, um die Stationen der Reise genauer zu erkunden:</p>
+
+    <div class="stages-track" id="stagesTrack"></div>
+    <div class="stage-detail-panel" id="stageDetailPanel"></div>
+
+    <div class="highlight-box" style="margin-top:22px;">
+      <p style="margin:0;"><strong>Der Unterschied zu moderner Popmusik:</strong> Viele Popsongs drehen vier Akkorde immer wieder im Kreis. <strong>Bach schickt die Akkorde auf eine Reise.</strong></p>
+    </div>
+  </section>
+
+  <!-- FOLIE 8 -->
+  <section class="slide-card" data-title="8. Bach & Gounod (1853)">
+    <div class="slide-kicker">Folie 8 · Wirkungsgeschichte</div>
+    <h2>Rund 130 Jahre später: dasselbe Stück mit Melodie</h2>
+    <p><strong>1853</strong> schrieb <strong>Charles Gounod</strong> eine Melodie, die über Bachs Präludium gesungen oder gespielt wird. Später kam der Text des Gebets <strong>„Ave Maria“</strong> dazu.</p>
+    <p>Bachs Akkorde bleiben dabei fast unverändert. <strong>Sie tragen das Stück auch ohne Melodie.</strong></p>
+
+    <div class="timeline-compare">
+      <div class="era-card">
+        <span class="era-year">1722 · Bach</span>
+        <h3 style="margin:6px 0 8px;">Reine Akkord-Architektur</h3>
+        <p style="font-size:0.95rem; margin-bottom:12px;">Nur gebrochene Akkorde, keine eigene Oberstimmen-Melodie – die Harmonien allein erzählen die Reise.</p>
+        <button class="action-btn secondary" onclick="playBachOnly()">▶ Nur Bachs Begleitung hören</button>
+      </div>
+
+      <div class="era-card gounod">
+        <span class="era-year">1853 · Gounod</span>
+        <h3 style="margin:6px 0 8px;">Bach + „Ave Maria“-Melodie</h3>
+        <p style="font-size:0.95rem; margin-bottom:12px;">Eine gesangliche Melodie schwebt über genau denselben Akkorden wie ein zweites Stockwerk.</p>
+        <button class="action-btn accent" onclick="playBachPlusGounod()">▶ Bach + Gounods Melodie hören</button>
+      </div>
+    </div>
+
+    <div class="reflection-box">
+      <label for="endInput">Abschlussfrage: Wie hat sich das Ende des Präludiums angefühlt? Woran liegt das?</label>
+      <textarea id="endInput" placeholder="Notiere deine Beobachtung (z. B. Ruhe, Ankommen, Auflösung durch die Tonika C-Dur)..."></textarea>
+    </div>
+  </section>
+
+  <!-- FOLIE 9 -->
+  <section class="slide-card" data-title="9. Wissens-Check">
+    <div class="slide-kicker">Folie 9 · Selbsttest</div>
+    <h2>Wissens-Check: Hast du alles mitgenommen?</h2>
+    <p>Teste dein Wissen über Bachs Präludium in C-Dur:</p>
+
+    <div class="quiz-item">
+      <div class="quiz-q">1. Wie nennt man den Akkord, der sich in einem Musikstück wie „Zuhause“ anfühlt?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">Dominante</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, true)">Tonika (hier C-Dur aus den Tönen C, E und G)</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">Orgelpunkt</button>
+      </div>
+    </div>
+
+    <div class="quiz-item">
+      <div class="quiz-q">2. Aus wie vielen Präludium-und-Fuge-Paaren besteht das „Wohltemperierte Klavier“ (1722)?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">12 Paare (nur Durtonarten)</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, true)">24 Paare (je eines für jede Dur- und Molltonart)</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">35 Paare (eines für jeden Takt)</button>
+      </div>
+    </div>
+
+    <div class="quiz-item">
+      <div class="quiz-q">3. Was passiert ab Takt 24 beim sogenannten „Orgelpunkt“?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkAnswer(this, true)">Der Basston G bleibt acht Takte lang liegen, während die Akkorde darüber wechseln.</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">Das Stück endet abrupt ohne Schlussakkord.</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">Charles Gounods Melodie setzt im Bass ein.</button>
+      </div>
+    </div>
+
+    <div class="quiz-item">
+      <div class="quiz-q">4. In welcher Reihenfolge verlaufen die fünf Etappen der musikalischen Reise?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">Aufbruch → Umweg → Zuhause → Rückweg → Daheim</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, true)">Zuhause (T. 1–4) → Aufbruch (T. 5–11) → Rückweg (T. 12–19) → Umweg (T. 20–31) → Daheim (T. 32–35)</button>
+        <button class="quiz-opt" onclick="checkAnswer(this, false)">Vier Akkorde drehen sich immer gleich im Kreis.</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="slide-footer">
+  <button class="action-btn secondary" id="prevBtn" onclick="changeSlide(-1)">← Zurück</button>
+  <button class="action-btn" id="nextBtn" onclick="changeSlide(1)">Weiter →</button>
+</div>
+
+<script>
+  // --- Navigation & State ---
+  const slides = Array.from(document.querySelectorAll('.slide-card'));
+  const navPills = document.getElementById('navPills');
+  const progressFill = document.getElementById('progressFill');
+  const stepCounter = document.getElementById('stepCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let currentSlide = 0;
+  const visited = new Set([0]);
+
+  slides.forEach((slide, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (idx === 0 ? ' active' : '');
+    btn.textContent = slide.dataset.title;
+    btn.onclick = () => goToSlide(idx);
+    navPills.appendChild(btn);
+  });
+
+  function goToSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[currentSlide].classList.remove('active');
+    currentSlide = index;
+    visited.add(currentSlide);
+    slides[currentSlide].classList.add('active');
+
+    const pills = navPills.querySelectorAll('.pill');
+    pills.forEach((p, idx) => {
+      p.classList.toggle('active', idx === currentSlide);
+      p.classList.toggle('done', visited.has(idx));
+    });
+
+    const pct = ((currentSlide + 1) / slides.length) * 100;
+    progressFill.style.width = pct + '%';
+    stepCounter.textContent = `Folie ${currentSlide + 1} von ${slides.length}`;
+
+    prevBtn.disabled = currentSlide === 0;
+    prevBtn.style.opacity = currentSlide === 0 ? '0.45' : '1';
+    nextBtn.textContent = currentSlide === slides.length - 1 ? 'Fertig ✓' : 'Weiter →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function changeSlide(delta) {
+    if (currentSlide + delta >= slides.length) {
+      goToSlide(0);
+    } else {
+      goToSlide(currentSlide + delta);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') changeSlide(1);
+    if (e.key === 'ArrowLeft') changeSlide(-1);
+  });
+
+  // --- Save Reflections Locally ---
+  ['homeInput', 'endInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const saved = localStorage.getItem('bach_c_dur_' + id);
+    if (saved) el.value = saved;
+    el.addEventListener('input', () => localStorage.setItem('bach_c_dur_' + id, el.value));
+  });
+
+  // --- Web Audio Synthesizer (Piano-like Warm Tone) ---
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, startTime, duration = 0.6, gainVal = 0.16) {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc2.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+    osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.22;
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(gain);
+    osc2.connect(subGain);
+    subGain.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(startTime);
+    osc2.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+    osc2.stop(startTime + duration + 0.03);
+  }
+
+  // Slide 1 & 4: Takt 1 Arpeggio (C4, E4, G4, C5, E5, G4, C5, E5)
+  const takt1Freqs = [261.63, 329.63, 392.00, 523.25, 659.25, 392.00, 523.25, 659.25];
+  const takt2Freqs = [261.63, 293.66, 440.00, 587.33, 698.46, 440.00, 587.33, 698.46]; // Dm7/C
+
+  function playTakt1() {
+    const now = getAudioCtx().currentTime + 0.05;
+    takt1Freqs.forEach((f, i) => playTone(f, now + i * 0.22, 0.75, 0.15));
+  }
+
+  function playAnimatedTakt1() {
+    const cells = document.querySelectorAll('#arpRow .arp-cell');
+    const now = getAudioCtx().currentTime + 0.05;
+    takt1Freqs.forEach((f, i) => {
+      playTone(f, now + i * 0.26, 0.75, 0.15);
+      setTimeout(() => {
+        cells.forEach(c => c.classList.remove('active-note'));
+        if (cells[i]) cells[i].classList.add('active-note');
+      }, i * 260);
+    });
+    setTimeout(() => cells.forEach(c => c.classList.remove('active-note')), takt1Freqs.length * 260 + 200);
+  }
+
+  function playTakt1And2() {
+    const now = getAudioCtx().currentTime + 0.05;
+    [...takt1Freqs, ...takt1Freqs, ...takt2Freqs, ...takt2Freqs].forEach((f, i) => {
+      playTone(f, now + i * 0.18, 0.65, 0.14);
+    });
+  }
+
+  // Slide 2: Single notes & Home vs Tension
+  function playSingleNote(freq, elemId) {
+    const now = getAudioCtx().currentTime + 0.02;
+    playTone(freq, now, 0.9, 0.18);
+    const el = document.getElementById(elemId);
+    if (el) {
+      el.classList.add('playing');
+      setTimeout(() => el.classList.remove('playing'), 500);
+    }
+  }
+
+  function playCDurChord() {
+    const now = getAudioCtx().currentTime + 0.03;
+    [261.63, 329.63, 392.00, 523.25].forEach(f => playTone(f, now, 1.3, 0.13));
+  }
+
+  function playTensionVsHome() {
+    const now = getAudioCtx().currentTime + 0.03;
+    // G7 (Spannung)
+    [196.00, 293.66, 349.23, 493.88].forEach(f => playTone(f, now, 1.0, 0.12));
+    // C-Dur (Zuhause)
+    [261.63, 329.63, 392.00, 523.25].forEach(f => playTone(f, now + 1.15, 1.5, 0.14));
+  }
+
+  // Slide 3: 24 Keys Grid
+  const all24Keys = [
+    'C', 'c', 'Cis', 'cis', 'D', 'd',
+    'Es', 'es', 'E', 'e', 'F', 'f',
+    'Fis', 'fis', 'G', 'g', 'As', 'gis',
+    'A', 'a', 'B', 'b', 'H', 'h'
+  ];
+
+  const keysGrid = document.getElementById('keysGrid');
+  all24Keys.forEach((k) => {
+    const isDur = k[0] === k[0].toUpperCase();
+    const tile = document.createElement('div');
+    tile.className = 'key-tile ' + (isDur ? 'dur' : 'moll') + (k === 'C' ? ' home-key' : '');
+    tile.dataset.mode = isDur ? 'dur' : 'moll';
+    tile.textContent = k;
+    tile.title = k + (isDur ? '-Dur' : '-Moll');
+    tile.onclick = () => {
+      const base = isDur ? [261.63, 329.63, 392.00] : [261.63, 311.13, 392.00];
+      const now = getAudioCtx().currentTime + 0.02;
+      base.forEach(f => playTone(f, now, 0.7, 0.12));
+    };
+    keysGrid.appendChild(tile);
+  });
+
+  function filterKeys(mode) {
+    document.querySelectorAll('.key-tile').forEach(tile => {
+      if (mode === 'all') {
+        tile.classList.remove('dimmed');
+      } else {
+        tile.classList.toggle('dimmed', tile.dataset.mode !== mode);
+      }
+    });
+  }
+
+  // Slide 5: Interactive Curve Canvas
+  const canvas = document.getElementById('curveCanvas');
+  const ctx2d = canvas.getContext('2d');
+  let userPoints = [];
+  let isDrawing = false;
+  let showGuide = false;
+
+  function drawCanvasBase() {
+    ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle horizontal grid lines
+    ctx2d.strokeStyle = '#ece7dd';
+    ctx2d.lineWidth = 1;
+    for (let y = 40; y <= 200; y += 40) {
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, y);
+      ctx2d.lineTo(canvas.width, y);
+      ctx2d.stroke();
+    }
+
+    // Etappen-Marker
+    const markers = [
+      { x: 0.02, label: 'T.1' },
+      { x: 0.14, label: 'T.5' },
+      { x: 0.34, label: 'T.12' },
+      { x: 0.57, label: 'T.20' },
+      { x: 0.68, label: 'T.24 (G)' },
+      { x: 0.91, label: 'T.32' }
+    ];
+    ctx2d.fillStyle = '#8b939e';
+    ctx2d.font = '12px sans-serif';
+    markers.forEach(m => {
+      const px = m.x * canvas.width;
+      ctx2d.beginPath();
+      ctx2d.setLineDash([4, 4]);
+      ctx2d.moveTo(px, 10);
+      ctx2d.lineTo(px, canvas.height - 22);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillText(m.label, px + 4, canvas.height - 6);
+    });
+
+    // Optional reference curve
+    if (showGuide) {
+      ctx2d.strokeStyle = '#2e7d5b';
+      ctx2d.lineWidth = 3;
+      ctx2d.setLineDash([6, 4]);
+      ctx2d.beginPath();
+      const guide = [
+        [0.02, 200], [0.12, 195], [0.31, 110], [0.45, 185],
+        [0.57, 175], [0.66, 55], [0.78, 45], [0.90, 95], [0.97, 200]
+      ];
+      guide.forEach(([rx, y], idx) => {
+        const x = rx * canvas.width;
+        if (idx === 0) ctx2d.moveTo(x, y);
+        else ctx2d.lineTo(x, y);
+      });
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    }
+
+    // User curve
+    if (userPoints.length > 1) {
+      ctx2d.strokeStyle = '#c87d32';
+      ctx2d.lineWidth = 4;
+      ctx2d.lineCap = 'round';
+      ctx2d.lineJoin = 'round';
+      ctx2d.beginPath();
+      userPoints.forEach((pt, idx) => {
+        if (idx === 0) ctx2d.moveTo(pt.x, pt.y);
+        else ctx2d.lineTo(pt.x, pt.y);
+      });
+      ctx2d.stroke();
+    }
+  }
+
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * canvas.width,
+      y: ((clientY - rect.top) / rect.height) * canvas.height
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isDrawing = true;
+    userPoints = [getCanvasPos(e)];
+    drawCanvasBase();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    userPoints.push(getCanvasPos(e));
+    drawCanvasBase();
+  });
+
+  window.addEventListener('pointerup', () => { isDrawing = false; });
+
+  function clearCanvas() {
+    userPoints = [];
+    showGuide = false;
+    drawCanvasBase();
+  }
+
+  function showSolutionCurve() {
+    showGuide = !showGuide;
+    drawCanvasBase();
+  }
+
+  function playJourneyPreview() {
+    const now = getAudioCtx().currentTime + 0.05;
+    const chords = [
+      [261.63, 329.63, 392.00, 523.25], // Zuhause C
+      [293.66, 392.00, 493.88, 587.33], // Aufbruch G
+      [261.63, 329.63, 392.00, 523.25], // Rückweg C
+      [196.00, 349.23, 440.00, 523.25], // Umweg / Orgelpunkt G
+      [261.63, 329.63, 392.00, 523.25]  // Daheim C
+    ];
+    chords.forEach((ch, idx) => {
+      ch.forEach((f, n) => playTone(f, now + idx * 0.9 + n * 0.14, 0.85, 0.13));
+    });
+  }
+
+  drawCanvasBase();
+
+  // Slide 6: Orgelpunkt Takte 24–31
+  const orgelTakte = [
+    { takt: 24, label: 'Dm7 / G', freqs: [196.00, 293.66, 349.23, 440.00, 523.25] },
+    { takt: 25, label: 'C / G', freqs: [196.00, 261.63, 329.63, 392.00, 523.25] },
+    { takt: 26, label: 'G7sus4', freqs: [196.00, 293.66, 392.00, 523.25, 587.33] },
+    { takt: 27, label: 'G7', freqs: [196.00, 293.66, 392.00, 493.88, 587.33] },
+    { takt: 28, label: 'Verm. / G', freqs: [196.00, 277.18, 329.63, 466.16, 554.37] },
+    { takt: 29, label: 'C / G', freqs: [196.00, 261.63, 329.63, 392.00, 523.25] },
+    { takt: 30, label: 'G7sus4', freqs: [196.00, 293.66, 392.00, 523.25, 587.33] },
+    { takt: 31, label: 'G7', freqs: [196.00, 293.66, 349.23, 493.88, 587.33] }
+  ];
+
+  const orgelGrid = document.getElementById('orgelpunktGrid');
+  orgelTakte.forEach((item, idx) => {
+    const col = document.createElement('div');
+    col.className = 'takt-col';
+    col.innerHTML = `
+      <div class="takt-num">Takt ${item.takt}</div>
+      <div class="upper-chord" id="org-up-${idx}">${item.label}</div>
+      <div class="bass-pedal">G</div>
+    `;
+    col.querySelector('.upper-chord').onclick = () => {
+      const now = getAudioCtx().currentTime + 0.02;
+      item.freqs.forEach((f, n) => playTone(f, now + n * 0.12, 0.85, 0.13));
+      const box = document.getElementById(`org-up-${idx}`);
+      box.classList.add('playing');
+      setTimeout(() => box.classList.remove('playing'), 650);
+    };
+    orgelGrid.appendChild(col);
+  });
+
+  function playOrgelpunktSequence() {
+    const now = getAudioCtx().currentTime + 0.05;
+    orgelTakte.forEach((item, idx) => {
+      const start = now + idx * 0.55;
+      item.freqs.forEach((f, n) => playTone(f, start + n * 0.08, 0.55, 0.12));
+      setTimeout(() => {
+        document.querySelectorAll('.upper-chord').forEach(c => c.classList.remove('playing'));
+        const el = document.getElementById(`org-up-${idx}`);
+        if (el) el.classList.add('playing');
+      }, idx * 550);
+    });
+    // Auflösung nach C-Dur (Takt 32)
+    const endStart = now + orgelTakte.length * 0.55;
+    [130.81, 261.63, 329.63, 392.00, 523.25].forEach(f => playTone(f, endStart, 1.5, 0.15));
+    setTimeout(() => document.querySelectorAll('.upper-chord').forEach(c => c.classList.remove('playing')), orgelTakte.length * 550 + 200);
+  }
+
+  // Slide 7: 5 Etappen Interactive
+  const stages = [
+    {
+      takt: 'Takt 1–4',
+      title: 'Zuhause',
+      short: 'C-Dur',
+      detail: 'Wir starten sicher daheim in der Tonika C-Dur. Alles ist ruhig, klar und im Gleichgewicht.'
+    },
+    {
+      takt: 'Takt 5–11',
+      title: 'Aufbruch',
+      short: 'bis nach G-Dur',
+      detail: 'Die Musik verlässt C-Dur und wandert Schritt für Schritt bis zur Dominante G-Dur.'
+    },
+    {
+      takt: 'Takt 12–19',
+      title: 'Rückweg',
+      short: 'wieder C-Dur',
+      detail: 'Nach dem ersten Ausflug kehrt die Harmonie zunächst wieder nach C-Dur zurück.'
+    },
+    {
+      takt: 'Takt 20–31',
+      title: 'Umweg',
+      short: 'dann vor der Haustür: G im Bass',
+      detail: 'Es folgt ein spannender Umweg mit neuen Klangfarben – und ab Takt 24 stehen wir mit dem tiefen Orgelpunkt G direkt vor der Haustür.'
+    },
+    {
+      takt: 'Takt 32–35',
+      title: 'Daheim',
+      short: 'C im Bass, Schlussakkord C-Dur',
+      detail: 'Endlich fällt der Bass auf C, und ein voller Schlussakkord in C-Dur besiegelt das Heimkommen.'
+    }
+  ];
+
+  const stagesTrack = document.getElementById('stagesTrack');
+  const stageDetailPanel = document.getElementById('stageDetailPanel');
+
+  function selectStage(idx) {
+    document.querySelectorAll('.stage-card').forEach((c, i) => c.classList.toggle('selected', i === idx));
+    const s = stages[idx];
+    stageDetailPanel.innerHTML = `<strong>${s.takt} · ${s.title} (${s.short}):</strong> ${s.detail}`;
+  }
+
+  stages.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.className = 'stage-card' + (idx === 0 ? ' selected' : '');
+    card.innerHTML = `
+      <div class="stage-takt">${s.takt}</div>
+      <div class="stage-title">${s.title}</div>
+      <div class="stage-desc">${s.short}</div>
+    `;
+    card.onclick = () => selectStage(idx);
+    stagesTrack.appendChild(card);
+  });
+  selectStage(0);
+
+  // Slide 8: Bach vs Gounod Audio Demo
+  function playBachOnly() {
+    const now = getAudioCtx().currentTime + 0.05;
+    const seq = [...takt1Freqs, ...takt1Freqs, ...takt2Freqs, ...takt2Freqs];
+    seq.forEach((f, i) => playTone(f, now + i * 0.2, 0.7, 0.13));
+  }
+
+  function playBachPlusGounod() {
+    const now = getAudioCtx().currentTime + 0.05;
+    const seq = [...takt1Freqs, ...takt1Freqs, ...takt2Freqs, ...takt2Freqs];
+    seq.forEach((f, i) => playTone(f, now + i * 0.2, 0.7, 0.11));
+    // Gounod Melodie-Anfang (E5 über Takt 1, F5 über Takt 2)
+    playTone(659.25, now + 0.1, 3.0, 0.18);
+    playTone(698.46, now + 3.2, 3.0, 0.18);
+  }
+
+  // Slide 9: Quiz Feedback
+  function checkAnswer(btn, isCorrect) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.quiz-opt').forEach(opt => {
+      opt.classList.remove('correct', 'wrong');
+    });
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  }
+</script>
+
+</body>
+</html>
