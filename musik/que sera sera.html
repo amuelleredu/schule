@@ -1,0 +1,278 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ein Song, drei Leben</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (learning), a little occasion
+   IDEA a single record that changes its sleeve with each era: pastel Hollywood, warm soul, horror night
+   PICTURE a large year number and record per slide; colour of the whole screen tells the era
+   COLOUR 1956 mint #bfe8dc + coral #e8505b; 1973 orange #f28c28 + brown #3b1f0e; 2022 black #0b0b0f + blood #b3122e; neutral slides white/ink
+   TYPE Rubik 800 + Rubik
+   LAYOUT one slide fills the phone screen, no scroll; text top, picture middle, nav bar bottom */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden}
+body{font:17px/1.45 Rubik,system-ui,sans-serif;background:#fff;color:#16161d;-webkit-tap-highlight-color:transparent;user-select:none}
+.deck{position:fixed;inset:0;display:flex;flex-direction:column}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + clamp(20px,5vh,48px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px);padding-left:max(6vw,18px,env(safe-area-inset-left,0px));padding-right:max(6vw,18px,env(safe-area-inset-right,0px));overflow:hidden}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.slide.on{animation:none}}
+.inner{max-width:640px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:clamp(10px,2.2vh,20px);height:100%}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(34px,9vw,56px)}
+h2{font-size:clamp(28px,7.5vw,44px)}
+p,li{font-size:clamp(16px,2.4vh,19px)}
+ul{padding-left:1.1em;display:grid;gap:6px}
+.year{font-weight:800;font-size:clamp(72px,22vw,150px);line-height:.9;letter-spacing:-.04em}
+.tag{font-weight:500;font-size:15px;opacity:.8}
+.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.pic svg{max-height:100%;max-width:100%;height:100%}
+.box{border-radius:14px;padding:14px 16px}
+.def{display:grid;gap:12px}
+.def .box{background:#f1f1f5}
+.def b{display:block;font-size:20px;margin-bottom:2px}
+.quote{font-weight:800;font-size:clamp(24px,6.5vw,38px);line-height:1.1;letter-spacing:-.02em}
+/* eras */
+.e56{background:#bfe8dc;color:#123a33}.e56 .accent{color:#d63a47}
+.e73{background:#f28c28;color:#2c1608}.e73 .accent{color:#fff3d6}
+.e22{background:#0b0b0f;color:#e9e6ea}.e22 .accent{color:#e2304f}
+.neutral{background:#fff;color:#16161d}
+.title{background:#16161d;color:#fff}
+.title .accent{color:#bfe8dc}
+/* timeline */
+.tl{display:grid;gap:0;margin-top:4px}
+.tl div{display:grid;grid-template-columns:max-content 1fr;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid #0000001a}
+.tl b{font-size:22px;font-weight:800;white-space:nowrap;padding:2px 8px;border-radius:8px}
+.tl .c56{background:#bfe8dc}.tl .c73{background:#f28c28}.tl .c22{background:#0b0b0f;color:#fff}
+/* quiz */
+.q{background:#f1f1f5;border-radius:14px;padding:12px 14px;cursor:pointer;border:2px solid transparent}
+.q:focus-visible{border-color:#16161d;outline:none}
+.q p{font-weight:500}
+.q .a{display:none;margin-top:6px;color:#0b6b52;font-weight:500}
+.q.open .a{display:block}
+.q .hint{font-size:14px;opacity:.6}
+.q.open .hint{display:none}
+.pro{background:#1d2bd8;color:#fff}
+.pro .box{background:#ffffff1f}
+.badge{align-self:flex-start;background:#fff;color:#1d2bd8;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;padding:12px max(6vw,18px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;align-items:center;gap:12px;z-index:5}
+.nav button{font:inherit;font-weight:800;font-size:17px;height:48px;min-width:48px;padding:0 18px;border-radius:999px;border:0;background:#16161d;color:#fff;cursor:pointer}
+.nav button:disabled{opacity:.25}
+.nav button.back{background:#16161d22;color:inherit}
+.dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.25}
+.dots i.on{opacity:1}
+.dark .nav{color:#fff}.dark .nav button{background:#fff;color:#16161d}.dark .nav button.back{background:#ffffff26;color:#fff}
+.t{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 2px;text-underline-offset:3px;text-decoration-color:currentColor}
+.t:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
+.veil{position:fixed;inset:0;background:#0008;z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.veil[hidden]{display:none}
+.sheet{background:#fff;color:#16161d;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px max(6vw,18px) calc(env(safe-area-inset-bottom,0px) + 20px);display:grid;gap:10px;animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet h3{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.sheet p{font-size:17px}
+.sheet button{justify-self:start;font:inherit;font-weight:800;height:48px;padding:0 22px;border-radius:999px;border:0;background:#16161d;color:#fff;cursor:pointer}
+.el{display:grid}
+.el div{display:grid;grid-template-columns:7.2em 1fr;gap:10px;align-items:baseline;padding:clamp(6px,1.2vh,10px) 0;border-bottom:1px solid #0000001a}
+.el b{font-weight:800}
+.el span{font-size:clamp(15px,2.2vh,18px)}
+</style>
+
+<div class="deck" id="deck">
+
+<section class="slide title">
+ <div class="inner">
+  <h1>Ein Song,<br><span class="accent">drei Leben</span></h1>
+  <p>1956 · 1973 · 2022</p>
+  <div class="pic"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#000"/><g fill="none" stroke="#2a2a33" stroke-width="1.2"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="48"/></g><path d="M100 4a96 96 0 0 1 96 96h-34a62 62 0 0 0-62-62z" fill="#ffffff10"/><circle cx="100" cy="100" r="34" fill="#bfe8dc"/><path d="M100 66a34 34 0 0 1 29.4 17L100 100z" fill="#f28c28"/><path d="M129.4 83A34 34 0 0 1 117 129.4L100 100z" fill="#b3122e"/><circle cx="100" cy="100" r="4" fill="#000"/></svg></div>
+  <p class="tag">Unterstrichene Wörter antippen: Erklärung</p>
+ </div>
+</section>
+
+<section class="slide neutral">
+ <div class="inner">
+  <h2>Original oder Cover?</h2>
+  <div class="def">
+   <div class="box"><b>Original</b>Die erste veröffentlichte Aufnahme eines Songs.</div>
+   <div class="box"><b>Cover</b>Andere Musiker:innen nehmen denselben Song neu auf. Man sagt auch: „covern“.</div>
+  </div>
+  <p><b>Gleich bleiben:</b> <button class="t" data-t="melodie">Melodie</button> und Text.</p>
+  <p><b>Ändern können sich:</b> <button class="t" data-t="tempo">Tempo</button>, Instrumente, Stimme, Stimmung (<button class="t" data-t="dur">Dur oder Moll</button>) und damit die ganze Wirkung.</p>
+  <p class="tag">Ein Cover ist eine neue <button class="t" data-t="interpretation">Interpretation</button>.</p>
+ </div>
+</section>
+
+<section class="slide e56">
+ <div class="inner">
+  <p class="tag">Das Original</p>
+  <div class="year">1956</div>
+  <h2>Ein Song für einen <span class="accent">Hitchcock-<button class="t" data-t="thriller">Thriller</button></span></h2>
+  <ul>
+   <li>Geschrieben 1955 von den <button class="t" data-t="songwriter">Songwritern</button> Jay Livingston (Musik) und Ray Evans (Text).</li>
+   <li>Film: „Der Mann, der zu viel wusste“ von <button class="t" data-t="hitchcock">Alfred Hitchcock</button>.</li>
+   <li>Doris Day spielt eine Mutter und singt den Song selbst.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="slide e56">
+ <div class="inner">
+  <h2>Die berühmte Szene</h2>
+  <p>Der Sohn der Familie wird entführt und in einer <button class="t" data-t="botschaft">Botschaft</button> versteckt. Die Mutter singt dort bei einem <button class="t" data-t="empfang">Empfang</button> laut „Que Sera, Sera“ am Klavier.</p>
+  <p>Ihr Sohn hört das Lied und <b>pfeift mit</b>. So findet ihn sein Vater.</p>
+  <div class="pic"><svg viewBox="0 0 240 120" aria-hidden="true"><rect x="20" y="40" width="200" height="60" rx="6" fill="#123a33"/><rect x="30" y="70" width="180" height="22" fill="#fff"/><g fill="#123a33"><rect x="44" y="70" width="8" height="13"/><rect x="58" y="70" width="8" height="13"/><rect x="82" y="70" width="8" height="13"/><rect x="96" y="70" width="8" height="13"/><rect x="110" y="70" width="8" height="13"/><rect x="134" y="70" width="8" height="13"/><rect x="148" y="70" width="8" height="13"/><rect x="172" y="70" width="8" height="13"/><rect x="186" y="70" width="8" height="13"/></g><g fill="#d63a47"><circle cx="70" cy="22" r="7"/><rect x="75" y="2" width="3" height="20"/><circle cx="120" cy="28" r="7"/><rect x="125" y="6" width="3" height="22"/><circle cx="170" cy="18" r="7"/><rect x="175" y="0" width="3" height="18"/></g></svg></div>
+  <p><b>Erfolg:</b> <button class="t" data-t="oscar">Oscar</button> für den besten Filmsong, Platz 1 der <button class="t" data-t="charts">Charts</button> in Großbritannien, Platz 2 in den USA.</p>
+ </div>
+</section>
+
+<section class="slide neutral">
+ <div class="inner">
+  <h2>Worum geht es im Text?</h2>
+  <p>Ein Kind fragt seine Mutter: „Werde ich hübsch? Werde ich reich?“ Die Antwort im <button class="t" data-t="refrain">Refrain</button>:</p>
+  <p class="quote">„Que sera, sera.<br>Whatever will be, will be.“</p>
+  <div class="box" style="background:#f1f1f5"><b>Auf Deutsch:</b> Es kommt, wie es kommt. Die Zukunft können wir nicht vorhersehen.</div>
+ </div>
+</section>
+
+<section class="slide e73">
+ <div class="inner">
+  <p class="tag">Cover Nr. 1</p>
+  <div class="year">1973</div>
+  <h2>Aus dem Filmsong wird <span class="accent"><button class="t" data-t="soul">Soul</button></span></h2>
+  <ul>
+   <li>Band: Sly &amp; the Family Stone aus San Francisco, <button class="t" data-t="album">Album</button> „Fresh“.</li>
+   <li>Gesungen von Rose Stone.</li>
+   <li>Aus gut 2 Minuten werden über 5 Minuten.</li>
+   <li><button class="t" data-t="orgel">Orgel</button>, <button class="t" data-t="bass">Bass</button> und <button class="t" data-t="chor">Chorstimmen</button> wie im <button class="t" data-t="gospel">Gospel</button>.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="slide e22 dark">
+ <div class="inner">
+  <p class="tag">Cover Nr. 2</p>
+  <div class="year accent">2022</div>
+  <h2>Aus dem Trostlied wird <span class="accent">Horror</span></h2>
+  <ul>
+   <li>Die <button class="t" data-t="rockband">Rockband</button> Pixies nimmt den Song für den <button class="t" data-t="vorspann">Vorspann</button> der Serie „From“ auf.</li>
+   <li>In der Serie sitzen Menschen in einer Stadt fest, aus der niemand entkommt.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="slide neutral">
+ <div class="inner">
+  <h2>Der Weg des Songs</h2>
+  <div class="tl">
+   <div><b class="c56">1955</b><span>Livingston und Evans schreiben den Song.</span></div>
+   <div><b class="c56">1956</b><span>Doris Day singt ihn im Hitchcock-Film. Oscar.</span></div>
+   <div><b class="c73">1973</b><span>Sly &amp; the Family Stone machen einen <button class="t" data-t="soul">Soul</button>-Song daraus.</span></div>
+   <div><b class="c22">2022</b><span>Pixies: <button class="t" data-t="vorspann">Vorspann</button> der Horrorserie „From“.</span></div>
+   <div><b class="c22">2024</b><span>Das Pixies-Cover erscheint als <button class="t" data-t="single">Single</button>.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide pro dark">
+ <div class="inner">
+  <h2>Wem gehört ein Song?</h2>
+  <div class="box">Die Rechte bleiben bei den Songwritern, hier Livingston und Evans. Wird ein Cover verkauft, <button class="t" data-t="stream">gestreamt</button> oder in einer Serie verwendet, bekommen sie Geld dafür.</div>
+  <div class="box">In Österreich kümmern sich <button class="t" data-t="akm">Verwertungsgesellschaften wie die AKM</button> darum, dass dieses Geld ankommt.</div>
+  <p><b>Cover</b> = der ganze Song neu gespielt. <b>Sample</b> (gesprochen „Sampel“) = ein kurzer Ausschnitt einer Aufnahme wird in einen neuen Song eingebaut.</p>
+ </div>
+</section>
+
+<section class="slide neutral">
+ <div class="inner">
+  <h2>Was ein Cover verändern kann</h2>
+  <div class="el">
+   <div><b><button class="t" data-t="tempo">Tempo</button></b><span>schnell oder langsam</span></div>
+   <div><b><button class="t" data-t="taktart">Taktart</button></b><span>3er‑Takt (1‑2‑3) oder 4er‑Takt (1‑2‑3‑4)</span></div>
+   <div><b><button class="t" data-t="dur">Dur / Moll</button></b><span>hell und fröhlich oder dunkel und traurig</span></div>
+   <div><b>Instrumente</b><span>z. B. Orchester, <button class="t" data-t="orgel">Orgel</button>, E‑Gitarre, Schlagzeug</span></div>
+   <div><b>Gesangsstil</b><span>z. B. klar, kräftig, gehaucht, mit <button class="t" data-t="chor">Chor</button></span></div>
+   <div><b>Lautstärke</b><span>leise, laut oder immer lauter werdend</span></div>
+   <div><b>Länge</b><span>kurz und knapp oder lang mit vielen Wiederholungen</span></div>
+  </div>
+ </div>
+</section>
+
+</div>
+
+<nav class="nav" id="nav">
+ <button class="back" id="prev" aria-label="Zurück">‹</button>
+ <div class="dots" id="dots"></div>
+ <button id="next">Weiter</button>
+</nav>
+
+<div class="veil" id="veil" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gt"><h3 id="gt"></h3><p id="gx"></p><button id="gclose">Verstanden</button></div></div>
+
+<script>
+{
+const G={
+hollywood:['Hollywood','Stadtteil von Los Angeles (USA). Dort sitzen die großen Filmstudios, deshalb steht der Name für die amerikanische Filmindustrie.'],
+melodie:['Melodie','Die Tonfolge, die man mitsingen oder pfeifen kann. Sie ist das, was man von einem Song im Kopf behält.'],
+tempo:['Tempo','Wie schnell die Musik ist. Klopf mit dem Fuß mit: Je schneller du klopfst, desto höher ist das Tempo.'],
+dur:['Dur und Moll','Zwei „Farben“ in der Musik. Dur klingt meist hell und fröhlich. Moll klingt eher dunkel, traurig oder unheimlich.'],
+interpretation:['Interpretation','Die Art, wie jemand einen Song spielt und singt. Gleicher Song, aber eigener Ausdruck, so wie zwei Leute denselben Witz verschieden erzählen.'],
+thriller:['Thriller','Ein sehr spannender Film, oft mit Verbrechen oder Entführung. Man fiebert die ganze Zeit mit.'],
+hitchcock:['Alfred Hitchcock','Britischer Regisseur (1899 bis 1980), berühmt für spannende Filme. Er gilt als „Meister der Spannung“.'],
+songwriter:['Songwriter','Die Personen, die Melodie und Text eines Songs schreiben. Sie müssen ihn nicht selbst singen.'],
+botschaft:['Botschaft','Hier: ein Gebäude, in dem ein Land in einem anderen Land vertreten ist, z. B. die österreichische Botschaft in Paris. Nicht gemeint ist eine Nachricht.'],
+empfang:['Empfang','Eine feierliche Veranstaltung mit eingeladenen Gästen.'],
+oscar:['Oscar','Der wichtigste Filmpreis der Welt. Er wird jedes Jahr in Hollywood verliehen, auch für den besten Song in einem Film.'],
+charts:['Charts','Hitliste der meistverkauften oder meistgehörten Songs. Platz 1 heißt: der beliebteste Song im Land.'],
+refrain:['Refrain','Der Teil eines Songs, der immer wieder kommt. Man kann ihn sich am leichtesten merken.'],
+soul:['Soul','Musikstil aus den USA, entstanden in den 1960er-Jahren bei afroamerikanischen Musiker:innen. Typisch: sehr gefühlvoller, kräftiger Gesang. Bekannt z. B. Aretha Franklin.'],
+album:['Album','Eine Sammlung von mehreren Songs, die zusammen erscheinen. Früher als Schallplatte, heute als Playlist der Band.'],
+orgel:['Orgel','Tasteninstrument, dessen Töne lang weiterklingen. Kennst du aus der Kirche. Im Soul wird oft eine elektrische Orgel mit warmem, brummendem Klang gespielt.'],
+bass:['Bass','Das tiefste Instrument einer Band. Man spürt ihn fast mehr im Bauch, als man ihn hört. Er sorgt für den Grundton und den Rhythmus.'],
+chor:['Chorstimmen','Mehrere Menschen singen gemeinsam und unterstützen die Hauptstimme, oft als Antwort auf sie.'],
+gospel:['Gospel','Kirchenmusik aus afroamerikanischen Gemeinden in den USA. Typisch: ein großer Chor, eine Orgel, Klatschen und ein Gesang, der sich immer weiter steigert.'],
+rockband:['Rockband','Band mit E-Gitarre, E-Bass und Schlagzeug. Die Pixies sind eine Rockband aus den USA, bekannt seit Ende der 1980er-Jahre.'],
+vorspann:['Vorspann','Der Anfang einer Serienfolge mit Titel und Musik, bevor die Handlung beginnt. Auch „Intro“ genannt.'],
+single:['Single','Ein einzelner Song, der extra veröffentlicht wird, damit er bekannt wird.'],
+stream:['Streamen','Musik über Spotify, YouTube und Co. anhören, ohne sie zu kaufen oder herunterzuladen.'],
+akm:['Verwertungsgesellschaft (AKM)','Sie sammelt Geld ein, wenn Musik öffentlich gespielt wird (Radio, Streaming, Lokale, Konzerte), und zahlt es an die Songwriter aus. In Österreich heißt sie AKM.'],
+taktart:['Taktart','Wie die Schläge in der Musik gruppiert sind. 3er-Takt: 1-2-3, 1-2-3, wie beim Walzer, man schunkelt. 4er-Takt: 1-2-3-4, wie bei den meisten Popsongs, man klatscht.']
+};
+const veil=document.getElementById('veil');
+let sheetOpen=false;
+function openT(k){const g=G[k];if(!g)return;document.getElementById('gt').textContent=g[0];document.getElementById('gx').textContent=g[1];veil.hidden=false;sheetOpen=true;document.getElementById('gclose').focus()}
+function closeT(){veil.hidden=true;sheetOpen=false}
+document.querySelectorAll('.t').forEach(b=>b.onclick=e=>{e.stopPropagation();openT(b.dataset.t)});
+document.getElementById('gclose').onclick=closeT;
+veil.onclick=e=>{if(e.target===veil)closeT()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeT()},true);
+const slides=[...document.querySelectorAll('.slide')];
+const dots=document.getElementById('dots');
+const prev=document.getElementById('prev');
+const next=document.getElementById('next');
+dots.innerHTML=slides.map(()=>'<i></i>').join('');
+let i=0;
+try{const s=+localStorage.getItem('qss-slide');if(s>0&&s<slides.length)i=s}catch(e){}
+function show(n){
+ i=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+ document.body.classList.toggle('dark',slides[i].classList.contains('dark')||slides[i].classList.contains('title'));
+ prev.disabled=i===0;
+ next.textContent='Weiter';next.disabled=i===slides.length-1;
+ try{localStorage.setItem('qss-slide',i)}catch(e){}
+}
+next.onclick=()=>show(i+1);
+prev.onclick=()=>show(i-1);
+document.addEventListener('keydown',e=>{if(sheetOpen)return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+let x0=null;
+document.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(x0===null||sheetOpen){x0=null;return}const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)show(i+(dx<0?1:-1));x0=null});
+document.querySelectorAll('.q').forEach(q=>{const t=()=>q.classList.toggle('open');q.onclick=t;q.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+show(i);
+}
+</script>
+
+</body></html>
