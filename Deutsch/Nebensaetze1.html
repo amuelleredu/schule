@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nebensätze verstehen – Selbststudium</title>
+<style>
+:root{
+  --bg:#f4f6fb;--card:#ffffff;--ink:#1d2330;--muted:#596273;--line:#dfe3ec;
+  --accent:#4338ca;--accent-ink:#ffffff;
+  --hs:#1d4ed8;--hs-bg:#dbe7ff;
+  --ns:#b45309;--ns-bg:#ffe8c2;
+  --ein-bg:#fbbf24;--ein-ink:#1d2330;
+  --sg:#7e22ce;--sg-bg:#f0e1ff;
+  --ok:#166534;--ok-bg:#d9f7e3;--bad:#b42318;--bad-bg:#fde4e1;
+  --shadow:0 2px 10px rgba(20,30,60,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10131b;--card:#1a1f2b;--ink:#eef1f7;--muted:#aab2c3;--line:#2c3446;
+    --accent:#8b8cff;--accent-ink:#10131b;
+    --hs:#9db9ff;--hs-bg:#1f2f5c;
+    --ns:#ffc875;--ns-bg:#4a3413;
+    --ein-bg:#b7791f;--ein-ink:#ffffff;
+    --sg:#d8b4fe;--sg-bg:#3b2557;
+    --ok:#86efac;--ok-bg:#12351f;--bad:#fca5a5;--bad-bg:#3d1714;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:18px;line-height:1.5;color:var(--ink);background:var(--bg);
+  -webkit-text-size-adjust:100%;
+}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:780px;margin:0 auto}
+header{padding:10px 16px 6px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+#barFill{height:100%;width:0;background:var(--accent);transition:width .3s}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-top:6px;gap:8px}
+#sectionName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .right{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#menuBtn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:32px}
+main{flex:1;min-height:0;position:relative}
+.slide{display:none;height:100%;overflow-y:auto;padding:6px 16px 28px;-webkit-overflow-scrolling:touch}
+.slide.active{display:block;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer{display:flex;gap:10px;align-items:center;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.btn{font:inherit;font-weight:600;border-radius:14px;border:2px solid var(--accent);padding:10px 16px;min-height:48px;cursor:pointer;background:transparent;color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+#gateMsg{flex:1;font-size:13px;color:var(--muted);text-align:center;line-height:1.25}
+h1{font-size:28px;line-height:1.2;margin:8px 0}
+h2{font-size:23px;line-height:1.25;margin:10px 0 6px}
+h3{font-size:18px;margin:14px 0 4px}
+p{margin:8px 0}
+.lead{font-size:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.card>:first-child{margin-top:0}.card>:last-child{margin-bottom:0}
+.merke{border-left:6px solid var(--accent)}
+.tipp{border-left:6px solid #0d9488}
+.achtung{border-left:6px solid #dc2626}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:19px}
+.probe{font-size:15px;color:var(--muted);margin-top:6px}
+.hs{background:var(--hs-bg);border-bottom:3px solid var(--hs);border-radius:4px;padding:0 3px}
+.ns{background:var(--ns-bg);border-bottom:3px solid var(--ns);border-radius:4px;padding:0 3px}
+.ein{background:var(--ein-bg);color:var(--ein-ink);font-weight:700;border-radius:4px;padding:0 4px}
+.sg{background:var(--sg-bg);border-bottom:3px solid var(--sg);border-radius:4px;padding:0 3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hero{text-align:center;margin:18px 0 6px}
+.hero .big{font-size:56px;line-height:1}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+table.t{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--card)}
+.arrow{color:var(--muted);padding:0 4px}
+.pair{display:grid;gap:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--accent);color:var(--accent-ink);margin-bottom:4px}
+.facts{display:grid;gap:2px;font-size:16px;margin:6px 0 0}
+.facts b{color:var(--muted);font-weight:600}
+/* reveal cards */
+.reveal{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.reveal .rev-title{font-weight:700;color:var(--accent);display:block}
+.reveal .rev-body{display:none;margin-top:6px}
+.reveal.open .rev-body{display:block}
+.reveal.open .rev-title{color:var(--muted);font-weight:600}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.qtext{margin:0 0 6px;font-weight:600}
+.qn{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:14px;margin-right:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:10px 14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);opacity:.85}
+.fb{margin-top:6px;font-size:16px;border-radius:10px;padding:0}
+.fb.ok,.fb.bad{padding:8px 10px}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+/* mark task */
+.msent{margin:10px 0;padding:8px 6px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.msent .num{font-weight:700;margin:0 4px 0 6px;color:var(--muted)}
+.tok{font:inherit;border:0;background:transparent;color:var(--ink);padding:5px 4px;margin:1px;border-radius:8px;cursor:pointer;min-height:36px}
+.tok.sel{background:var(--ns-bg);outline:2px solid var(--ns)}
+.tok.ok{background:var(--ok-bg);outline:2px solid var(--ok)}
+.tok.bad{background:var(--bad-bg);outline:2px solid var(--bad)}
+.tok.miss{outline:2px dashed var(--ns)}
+.mfb{font-size:16px;margin:4px 6px 2px;color:var(--muted)}
+.mrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+/* details */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+/* results */
+.resrow{margin:12px 0}
+.resrow .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter>div{height:100%;background:var(--ok)}
+.meter>div.mid{background:#d97706}
+.meter>div.low{background:var(--bad)}
+.small{font-size:15px;color:var(--muted)}
+.linkbtn{font:inherit;font-size:14px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:34px}
+/* menu */
+#menu{position:fixed;inset:0;background:rgba(10,14,25,.6);z-index:10;display:none;align-items:flex-end;justify-content:center}
+#menu.show{display:flex}
+#menuBox{background:var(--bg);width:100%;max-width:780px;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 24px}
+#menuBox h2{margin-top:0}
+#menuBox button.item{display:block;width:100%;text-align:left;font:inherit;padding:10px 12px;margin:6px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:46px}
+#menuBox button.item:disabled{opacity:.4;cursor:not-allowed}
+@media (min-width:640px){.pair{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}#barFill{transition:none}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Diese Lernseite braucht JavaScript. Bitte aktiviere es im Browser.</p></noscript>
+<div id="app">
+  <header>
+    <div class="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100"><div id="barFill"></div></div>
+    <div class="meta">
+      <span id="sectionName"></span>
+      <span class="right"><span id="pageNo"></span><button id="menuBtn" type="button" aria-haspopup="dialog">Inhalt</button></span>
+    </div>
+  </header>
+
+  <main id="stage">
+
+<!-- 1 START -->
+<section class="slide" data-id="start" data-section="Start">
+  <div class="hero"><div class="big" aria-hidden="true">🧩</div><h1>Nebensätze verstehen</h1>
+  <p class="lead">Selbststudium: Die 7 Arten von Nebensätzen erkennen, bestimmen und anwenden</p></div>
+  <div class="card">
+    <b>So arbeitest du</b>
+    <ul>
+      <li>Lies jede Seite in deinem Tempo. Mit <b>Weiter</b> geht es zur nächsten Seite.</li>
+      <li>Auf vielen Seiten wartet eine kurze Aufgabe. Erst wenn du sie gelöst hast, kannst du weiter.</li>
+      <li>Antwort falsch? Lies den Tipp und versuche es noch einmal.</li>
+      <li>Mit <b>Inhalt</b> (oben rechts) kommst du zu Seiten zurück, die du schon gesehen hast.</li>
+      <li>Dauer: etwa 40 bis 50 Minuten.</li>
+    </ul>
+  </div>
+  <div id="resumeBox"></div>
+</section>
+
+<!-- 2 ZIELE -->
+<section class="slide" data-id="ziele" data-section="Start">
+  <h2>Das kannst du am Ende</h2>
+  <div class="card">
+    <ol>
+      <li>Hauptsatz und Nebensatz sicher unterscheiden.</li>
+      <li>erklären, welche <b>Aufgabe</b> ein Nebensatz im Satz hat.</li>
+      <li>die <b>7 Arten</b> von Nebensätzen erkennen und mit einer Probe begründen.</li>
+      <li>Nebensätze selbst bilden und richtig schreiben (Komma, Verbstellung).</li>
+    </ol>
+  </div>
+  <h3>Farbcode auf den nächsten Seiten</h3>
+  <div class="ex"><span class="hs">Hauptsatz</span> · <span class="ns">Nebensatz</span> · <span class="ns"><span class="ein">Einleiter</span> im Nebensatz</span> · <span class="sg">Satzglied</span></div>
+  <p class="small">Beispiel: <span class="hs">Ich bleibe zu Hause</span>, <span class="ns"><span class="ein">weil</span> es regnet</span>.</p>
+</section>
+
+<!-- 3 WARUM -->
+<section class="slide" data-id="warum" data-section="Einstieg" data-gate="reveal">
+  <h2>Warum gibt es Nebensätze?</h2>
+  <p>Tippe nacheinander auf die drei Karten.</p>
+  <button type="button" class="reveal card"><span class="rev-title">Karte 1: ohne Nebensätze (tippen)</span>
+    <span class="rev-body">Ich bleibe zu Hause. Es regnet. Ich habe keine Lust. Mein Akku ist leer.<br><span class="small">Vier Mini-Sätze – wie hängen sie zusammen? Man weiß es nicht.</span></span></button>
+  <button type="button" class="reveal card"><span class="rev-title">Karte 2: mit Nebensätzen (tippen)</span>
+    <span class="rev-body"><span class="hs">Ich bleibe zu Hause</span>, <span class="ns"><span class="ein">weil</span> es regnet, ich keine Lust habe und mein Akku leer ist</span>.<br><span class="small">Ein Satz, in dem die Gedanken verbunden sind.</span></span></button>
+  <button type="button" class="reveal card"><span class="rev-title">Karte 3: Was sagt das Wort „weil“? (tippen)</span>
+    <span class="rev-body"><b>Den Grund.</b> Warum bleibe ich zu Hause? – Weil es regnet. Nebensätze zeigen, <b>wie</b> Gedanken zusammenhängen: Grund, Zeit, Bedingung, Absicht und mehr.</span></button>
+</section>
+
+<!-- 4 HS vs NS -->
+<section class="slide" data-id="hsns" data-section="Grundlagen">
+  <h2>Hauptsatz und Nebensatz</h2>
+  <div class="pair">
+    <div class="card"><span class="tag">Hauptsatz</span>
+      <ul><li>kann <b>allein</b> stehen</li><li>Verb an <b>2. Stelle</b></li></ul>
+      <div class="ex"><span class="hs">Ich gehe heim.</span></div></div>
+    <div class="card"><span class="tag">Nebensatz</span>
+      <ul><li>braucht einen Hauptsatz</li><li>beginnt meist mit einem <b>Einleiter</b></li><li>Verb <b>am Ende</b></li><li>wird mit <b>Komma</b> abgetrennt</li></ul>
+      <div class="ex"><span class="ns"><span class="ein">weil</span> ich Hunger habe.</span></div></div>
+  </div>
+  <div class="ex"><span class="hs">Ich gehe heim</span>, <span class="ns"><span class="ein">weil</span> ich Hunger habe</span>.</div>
+  <div class="card tipp"><b>Test:</b> Steht der Satz allein da und ergibt einen vollständigen Gedanken? „Weil ich Hunger habe.“ ist allein unfertig, es fehlt etwas. Also ist es ein Nebensatz.</div>
+</section>
+
+<!-- 5 STELLUNG -->
+<section class="slide" data-id="stellung" data-section="Grundlagen">
+  <h2>Wo steht der Nebensatz?</h2>
+  <p>Ein Nebensatz kann hinten, vorn oder in der Mitte stehen.</p>
+  <div class="ex"><span class="tag">hinten</span><br><span class="hs">Mia lacht</span>, <span class="ns"><span class="ein">weil</span> das Video so lustig ist</span>.</div>
+  <div class="ex"><span class="tag">vorn</span><br><span class="ns"><span class="ein">Weil</span> das Video so lustig ist</span>, <span class="hs">lacht Mia</span>.</div>
+  <div class="ex"><span class="tag">in der Mitte</span><br><span class="hs">Mia sah</span>, <span class="ns"><span class="ein">während</span> sie auf den Bus wartete</span>, <span class="hs">ein lustiges Video</span>.</div>
+  <div class="card merke"><b>Merke:</b> Steht der Nebensatz <b>vorn</b>, kommt direkt nach dem Komma das <b>Verb</b> des Hauptsatzes: „…, <u>lacht</u> Mia.“ (nicht: „…, Mia lacht.“). Im Nebensatz steht das Verb immer ganz hinten.</div>
+</section>
+
+<!-- 6 MARKIEREN -->
+<section class="slide" data-id="markieren" data-section="Grundlagen" data-gate="quiz">
+  <h2>Aufgabe: Nebensatz markieren</h2>
+  <p>Tippe alle Wörter an, die zum <b>Nebensatz</b> gehören (inklusive Einleiter). Dann auf <b>Prüfen</b>.</p>
+  <div class="mark" data-mark="grund"></div>
+</section>
+
+<!-- 7 QUIZ GRUND -->
+<section class="slide" data-id="grund" data-section="Grundlagen" data-gate="quiz">
+  <h2>Quiz: Grundlagen</h2>
+  <div class="quiz" data-quiz="grund"></div>
+</section>
+
+<!-- 8 GRUNDIDEE -->
+<section class="slide" data-id="grundidee" data-section="Die Grundidee">
+  <h2>Ein Nebensatz ersetzt ein Satzglied</h2>
+  <p>Ein Satzglied kann ein Wort sein – oder ein <b>ganzer Satz</b>. Dann sprechen wir von einem Nebensatz. Seine Aufgabe zeigt, welche Art er ist.</p>
+  <div class="card"><span class="tag">Subjekt</span>
+    <div>Wort: <span class="sg">Der Regen</span> nervt mich.</div>
+    <div>Nebensatz: <span class="sg">Dass es regnet</span>, nervt mich.</div>
+    <div class="probe">Frage: Wer oder was nervt mich?</div></div>
+  <div class="card"><span class="tag">Objekt</span>
+    <div>Wort: Ich sehe <span class="sg">den Fehler</span>.</div>
+    <div>Nebensatz: Ich sehe, <span class="sg">dass du einen Fehler gemacht hast</span>.</div>
+    <div class="probe">Frage: Wen oder was sehe ich?</div></div>
+  <div class="card"><span class="tag">Adverbiale</span>
+    <div>Wort: <span class="sg">Wegen des Regens</span> bleibe ich zu Hause.</div>
+    <div>Nebensatz: Ich bleibe zu Hause, <span class="sg">weil es regnet</span>.</div>
+    <div class="probe">Frage: Warum bleibe ich zu Hause?</div></div>
+</section>
+
+<!-- 9 LANDKARTE -->
+<section class="slide" data-id="landkarte" data-section="Die Grundidee">
+  <h2>Die 7 Arten auf einen Blick</h2>
+  <div class="card"><span class="tag">Nach der Aufgabe im Satz</span>
+    <ul><li><b>Subjektsatz</b>: Wer oder was …?</li><li><b>Objektsatz</b>: Wen oder was …?</li><li><b>Adverbialsatz</b>: Wann? Warum? Wozu? Wie? …</li></ul></div>
+  <div class="card"><span class="tag">Nach der besonderen Form</span>
+    <ul><li><b>Infinitivsatz</b>: <i>zu</i> + Infinitiv</li><li><b>Partizipialsatz</b>: Partizip statt Einleiter</li><li><b>Interrogativsatz</b>: Fragewort oder <i>ob</i></li><li><b>Indirekte Rede</b>: gibt Gesagtes wieder</li></ul></div>
+  <div class="card merke"><b>Wichtig:</b> Ein Nebensatz kann <b>zwei Bestimmungen</b> haben. Beispiel: Ein Interrogativsatz ist oft zugleich ein Objektsatz. Wer beides begründen kann, hat es verstanden.</div>
+</section>
+
+<!-- SUBJEKTSATZ -->
+<section class="slide" data-id="subjekt" data-section="1 · Subjektsatz">
+  <h2>1 · Der Subjektsatz</h2>
+  <p class="lead">Der ganze Nebensatz ist das <b>Subjekt</b> des Hauptsatzes.</p>
+  <div class="card tipp"><b>Probe:</b> Frage <i>Wer oder was …?</i> – der Nebensatz ist die Antwort. Oder ersetze ihn durch <i>das</i> oder <i>es</i>.</div>
+  <div class="ex"><span class="ns"><span class="ein">Dass</span> die Pause nur zehn Minuten dauert</span>, ärgert alle.
+    <div class="probe">Was ärgert alle? → dass die Pause nur zehn Minuten dauert.<br>Ersatz: <b>Das</b> ärgert alle.</div></div>
+  <div class="card merke"><b>Merke:</b> Ohne den Nebensatz fehlt dem Hauptsatz das Subjekt. „…, ärgert alle.“ ergibt allein keinen Sinn.</div>
+</section>
+<section class="slide" data-id="subjekt2" data-section="1 · Subjektsatz">
+  <h2>Subjektsatz: weitere Beispiele</h2>
+  <div class="ex"><span class="ns"><span class="ein">Wer</span> zuletzt kommt</span>, räumt auf.
+    <div class="probe">Wer oder was räumt auf? → wer zuletzt kommt. Ersatz: <b>Der</b> räumt auf.</div></div>
+  <div class="ex"><span class="ns"><span class="ein">Was</span> du gekocht hast</span>, riecht fantastisch.
+    <div class="probe">Was riecht fantastisch? → was du gekocht hast. Ersatz: <b>Das</b> riecht fantastisch.</div></div>
+  <div class="ex"><span class="ns"><span class="ein">Ob</span> er kommt</span>, ist noch unklar.
+    <div class="probe">Was ist unklar? → ob er kommt.</div></div>
+  <div class="card merke"><b>Typische Einleiter:</b> dass · wer · was · ob<br>Der Subjektsatz steht oft <b>vorn</b>. Manchmal wird er mit <i>wer/was</i> eingeleitet und sieht dann aus wie ein Relativsatz.</div>
+</section>
+<section class="slide" data-id="subjekt-quiz" data-section="1 · Subjektsatz" data-gate="quiz">
+  <h2>Quiz: Subjektsatz</h2>
+  <div class="quiz" data-quiz="subjekt"></div>
+</section>
+
+<!-- OBJEKTSATZ -->
+<section class="slide" data-id="objekt" data-section="2 · Objektsatz">
+  <h2>2 · Der Objektsatz</h2>
+  <p class="lead">Der Nebensatz ersetzt ein <b>Objekt</b>. Er ergänzt das Verb.</p>
+  <div class="card tipp"><b>Probe:</b> Frage <i>Wen oder was …?</i> (selten: <i>Wem?</i> oder <i>Wessen?</i>). Oder ersetze ihn durch <i>das</i> oder <i>es</i>.</div>
+  <div class="ex">Mia merkt, <span class="ns"><span class="ein">dass</span> ihr Akku fast leer ist</span>.
+    <div class="probe">Was merkt Mia? → dass ihr Akku fast leer ist. Ersatz: Mia merkt <b>das</b>.</div></div>
+  <div class="card merke"><b>Typische Verben:</b> wissen · glauben · sehen · hören · merken · hoffen · sagen<br><b>Typische Einleiter:</b> dass · ob · was · wer · wie</div>
+</section>
+<section class="slide" data-id="objekt2" data-section="2 · Objektsatz">
+  <h2>Objektsatz: weitere Beispiele</h2>
+  <div class="ex">Sie hört, <span class="ns"><span class="ein">was</span> die Lehrerin erklärt</span>.
+    <div class="probe">Was hört sie? → was die Lehrerin erklärt.</div></div>
+  <div class="ex">Ich weiß, <span class="ns"><span class="ein">wer</span> das Eis gegessen hat</span>.
+    <div class="probe">Was weiß ich? → wer das Eis gegessen hat. (Das ist zugleich ein Interrogativsatz, dazu später mehr.)</div></div>
+  <div class="card achtung"><b>Subjektsatz oder Objektsatz?</b><br>
+    <span class="ns">Dass du hilfst</span>, freut mich. → <i>Wer oder was</i> freut mich? (Nominativ) = <b>Subjekt</b><br>
+    Ich weiß, <span class="ns">dass du hilfst</span>. → <i>Wen oder was</i> weiß ich? (Akkusativ) = <b>Objekt</b></div>
+</section>
+<section class="slide" data-id="objekt-quiz" data-section="2 · Objektsatz" data-gate="quiz">
+  <h2>Quiz: Objektsatz</h2>
+  <div class="quiz" data-quiz="objekt"></div>
+</section>
+
+<!-- INFINITIVSATZ -->
+<section class="slide" data-id="infinitiv" data-section="3 · Infinitivsatz">
+  <h2>3 · Der Infinitivsatz</h2>
+  <p class="lead">Ein Nebensatz mit <b>zu + Infinitiv</b> und ohne eigenes Subjekt.</p>
+  <div class="card tipp"><b>So erkennst du ihn:</b>
+    <ul><li>kein Einleiter wie <i>weil</i> oder <i>dass</i></li><li>kein eigenes Subjekt</li><li>am Ende steht <b>zu + Verb</b> (<i>zu essen, aufzustehen</i>)</li></ul></div>
+  <div class="ex">Es ist verboten, <span class="ns">im Unterricht <span class="ein">zu</span> essen</span>.
+    <div class="probe">Es ist verboten – was? → im Unterricht zu essen.<br>Mit Nomen: <b>Essen</b> im Unterricht ist verboten.</div></div>
+</section>
+<section class="slide" data-id="infinitiv2" data-section="3 · Infinitivsatz">
+  <h2>Infinitivsatz: Merkpunkte</h2>
+  <div class="ex">Ich versuche, <span class="ns">früher auf<span class="ein">zu</span>stehen</span>.
+    <div class="probe">Was versuche ich? → früher aufzustehen. (Objektfunktion)</div></div>
+  <div class="ex">Sie hat versprochen, <span class="ns">pünktlich <span class="ein">zu</span> kommen</span>.</div>
+  <div class="card merke"><b>Merke:</b>
+    <ul><li>Der Infinitivsatz ist oft eine <b>Variante des Subjekt- oder Objektsatzes</b> und lässt sich meist durch ein <b>Nomen</b> ersetzen.</li>
+    <li><i>um … zu</i>, <i>ohne … zu</i>, <i>(an)statt … zu</i> sind auch Infinitivsätze. Sie arbeiten als <b>Adverbialsatz</b> (kommt später).</li>
+    <li>Trennbare Verben: <i>zu</i> steht in der Mitte: auf<b>zu</b>stehen, mit<b>zu</b>kommen.</li>
+    <li>Komma: Pflicht bei <i>um, ohne, statt, anstatt</i>. Sonst oft freiwillig, aber mit Komma ist es klarer.</li></ul></div>
+</section>
+<section class="slide" data-id="infinitiv-quiz" data-section="3 · Infinitivsatz" data-gate="quiz">
+  <h2>Quiz: Infinitivsatz</h2>
+  <div class="quiz" data-quiz="infinitiv"></div>
+</section>
+
+<!-- INDIREKTE REDE (kompakt) -->
+<section class="slide" data-id="indirekt" data-section="4 · Indirekte Rede (kompakt)" data-gate="quiz">
+  <h2>4 · Indirekte Rede (kurz)</h2>
+  <p>Ein eigenes Thema, das wir später genauer behandeln. Hier nur das Wichtigste:</p>
+  <div class="ex"><span class="tag">wörtlich</span> Anna sagt: „Ich liebe meine Katze.“<br><span class="tag">indirekt</span> Anna sagt, <span class="ns">sie liebe ihre Katze</span>.</div>
+  <div class="card tipp"><b>Erkennung:</b> Verb des Sagens oder Denkens (<i>sagen, meinen, behaupten</i>), danach ein Nebensatz ohne Anführungszeichen. Pronomen passen sich an, das Verb steht meist im Konjunktiv I.</div>
+  <div class="quiz" data-quiz="indirekt"></div>
+</section>
+
+<!-- INTERROGATIVSATZ -->
+<section class="slide" data-id="interrog" data-section="5 · Interrogativsatz">
+  <h2>5 · Der Interrogativsatz</h2>
+  <p class="lead">Eine Frage, die in einen Satz <b>eingebaut</b> wurde (indirekter Fragesatz).</p>
+  <div class="ex"><span class="tag">direkt</span> „Wann beginnt der Film?“<br><span class="tag">indirekt</span> Ich frage mich, <span class="ns"><span class="ein">wann</span> der Film beginnt</span>.</div>
+  <div class="ex"><span class="tag">direkt</span> „Kommt Elif mit?“<br><span class="tag">indirekt</span> Ich weiß nicht, <span class="ns"><span class="ein">ob</span> Elif mitkommt</span>.</div>
+  <div class="card tipp"><b>So erkennst du ihn:</b>
+    <ul><li>Einleiter ist ein <b>Fragewort</b> (wer, was, wann, wo, warum, wieso, wie, womit …) oder <b>ob</b></li><li>Verb am Ende</li><li>steht nach Verben wie <i>fragen, wissen, nicht wissen, wissen wollen</i></li></ul></div>
+</section>
+<section class="slide" data-id="interrog2" data-section="5 · Interrogativsatz">
+  <h2>Interrogativsatz: Zeichen und Überschneidung</h2>
+  <div class="card"><b>Fragezeichen?</b> Nur, wenn der <b>Hauptsatz</b> selbst eine Frage ist:<br>
+    Kannst du mir sagen, <span class="ns">wann der Bus fährt</span><b>?</b><br>
+    Ich weiß nicht, <span class="ns">wann der Bus fährt</span><b>.</b></div>
+  <div class="card achtung"><b>Zwei Bestimmungen möglich:</b><br>
+    Keiner weiß, <span class="ns">wer die letzte Pizza gegessen hat</span>. → Interrogativsatz <b>und</b> Objektsatz (Was weiß keiner?)<br><br>
+    <span class="ns">Wer die letzte Pizza gegessen hat</span>, ist unklar. → Interrogativsatz <b>und</b> Subjektsatz (Was ist unklar?)</div>
+</section>
+<section class="slide" data-id="interrog-quiz" data-section="5 · Interrogativsatz" data-gate="quiz">
+  <h2>Quiz: Interrogativsatz</h2>
+  <div class="quiz" data-quiz="interrog"></div>
+</section>
+
+<!-- ADVERBIALSATZ -->
+<section class="slide" data-id="adverbial" data-section="6 · Adverbialsatz">
+  <h2>6 · Der Adverbialsatz</h2>
+  <p class="lead">Er nennt die <b>Umstände</b>: Zeit, Grund, Bedingung, Gegengrund, Ziel, Folge, Art und Weise.</p>
+  <div class="card"><span class="tag">Temporalsatz: Wann?</span>
+    <div class="facts"><div><b>Einleiter:</b> als, wenn, während, bevor, nachdem, sobald, seit, bis</div></div>
+    <div class="ex"><span class="ns"><span class="ein">Als</span> der Wecker klingelte</span>, drehte sich Ben um.</div></div>
+  <div class="card"><span class="tag">Kausalsatz: Warum?</span>
+    <div class="facts"><div><b>Einleiter:</b> weil, da</div></div>
+    <div class="ex">Ich bin müde, <span class="ns"><span class="ein">weil</span> ich bis Mitternacht eine Serie geschaut habe</span>.</div></div>
+</section>
+<section class="slide" data-id="adverbial2" data-section="6 · Adverbialsatz">
+  <h2>Adverbialsatz: Bedingung und Gegengrund</h2>
+  <div class="card"><span class="tag">Konditionalsatz: Unter welcher Bedingung?</span>
+    <div class="facts"><div><b>Einleiter:</b> wenn, falls</div></div>
+    <div class="ex"><span class="ns"><span class="ein">Wenn</span> du pünktlich bist</span>, bekommst du ein Stück Kuchen.</div></div>
+  <div class="card"><span class="tag">Konzessivsatz: Trotz welchem Hindernis?</span>
+    <div class="facts"><div><b>Einleiter:</b> obwohl, obgleich</div></div>
+    <div class="ex"><span class="ns"><span class="ein">Obwohl</span> es regnet</span>, gehen wir schwimmen.</div>
+    <div class="probe">Der Gegengrund hätte etwas verhindern können, tut es aber nicht.</div></div>
+</section>
+<section class="slide" data-id="adverbial3" data-section="6 · Adverbialsatz">
+  <h2>Adverbialsatz: Ziel und Folge</h2>
+  <div class="card"><span class="tag">Finalsatz: Wozu? Mit welchem Ziel?</span>
+    <div class="facts"><div><b>Einleiter:</b> damit · <i>um … zu</i></div></div>
+    <div class="ex">Ich lerne, <span class="ns"><span class="ein">damit</span> ich die Schularbeit schaffe</span>.</div>
+    <div class="ex"><span class="ns"><span class="ein">Um</span> fit <span class="ein">zu</span> bleiben</span>, geht Mia joggen.</div></div>
+  <div class="card"><span class="tag">Konsekutivsatz: Mit welcher Folge?</span>
+    <div class="facts"><div><b>Einleiter:</b> so … dass · sodass</div></div>
+    <div class="ex">Die Musik war <span class="ein">so</span> laut, <span class="ns"><span class="ein">dass</span> die Fenster wackelten</span>.</div></div>
+</section>
+<section class="slide" data-id="adverbial4" data-section="6 · Adverbialsatz">
+  <h2>Adverbialsatz: Art und Weise</h2>
+  <div class="card"><span class="tag">Modalsatz: Wie? Auf welche Weise?</span>
+    <div class="facts"><div><b>Einleiter:</b> indem · ohne dass · <i>ohne … zu</i></div></div>
+    <div class="ex">Sie lernt Vokabeln, <span class="ns"><span class="ein">indem</span> sie Karteikarten schreibt</span>.</div>
+    <div class="ex">Er verließ den Raum, <span class="ns"><span class="ein">ohne</span> ein Wort <span class="ein">zu</span> sagen</span>.</div></div>
+  <div class="card merke"><b>Achtung:</b> <i>um … zu</i> (Ziel) und <i>ohne … zu</i> (Art und Weise) sehen aus wie Infinitivsätze. Sie sind es auch, übernehmen aber die Aufgabe eines <b>Adverbialsatzes</b>. Beide Bestimmungen sind richtig.</div>
+</section>
+<section class="slide" data-id="adverbial5" data-section="6 · Adverbialsatz">
+  <h2>Adverbialsatz: Verwechslungsgefahr</h2>
+  <div class="card"><b>weil oder damit?</b><br>
+    <span class="ns">weil</span> = Grund, Frage <i>Warum?</i> · <span class="ns">damit</span> = Ziel, Frage <i>Wozu?</i><br>
+    <span class="small">Ich lerne, weil morgen die Schularbeit ist. / Ich lerne, damit ich morgen gut abschneide.</span></div>
+  <div class="card"><b>wenn: Bedingung oder Zeit?</b><br>
+    Kannst du <i>falls</i> einsetzen? Dann ist es ein <b>Konditionalsatz</b>. Passt <i>sobald</i> oder <i>immer wenn</i>? Dann ist es ein <b>Temporalsatz</b>.</div>
+  <div class="card"><b>als oder wenn?</b><br>
+    <i>als</i>: einmalig in der Vergangenheit (<i>Als ich klein war, …</i>) · <i>wenn</i>: wiederholt, Gegenwart oder Zukunft.</div>
+  <div class="card"><b>weil oder sodass?</b><br>
+    <i>weil</i> nennt die Ursache, <i>sodass</i> nennt die Folge: Es war laut, <u>sodass</u> ich nichts verstand.</div>
+</section>
+<section class="slide" data-id="adv-quiz1" data-section="6 · Adverbialsatz" data-gate="quiz">
+  <h2>Quiz: Adverbialsatz (1)</h2>
+  <div class="quiz" data-quiz="adv1"></div>
+</section>
+<section class="slide" data-id="adv-quiz2" data-section="6 · Adverbialsatz" data-gate="quiz">
+  <h2>Quiz: Adverbialsatz (2)</h2>
+  <div class="quiz" data-quiz="adv2"></div>
+</section>
+
+<!-- PARTIZIPIALSATZ -->
+<section class="slide" data-id="partizip" data-section="7 · Partizipialsatz">
+  <h2>7 · Der Partizipialsatz</h2>
+  <p class="lead">Ein <b>verkürzter Nebensatz</b>: Statt Einleiter und Verb steht ein <b>Partizip</b>.</p>
+  <div class="ex"><span class="ns">Laut sing<span class="ein">end</span></span>, ging Mia durch den Flur.<div class="probe">≈ <b>Während</b> Mia laut sang, ging sie durch den Flur. (Partizip I = gleichzeitig)</div></div>
+  <div class="ex"><span class="ns">Zu Hause ange<span class="ein">kommen</span></span>, schaltete Ben die Konsole ein.<div class="probe">≈ <b>Nachdem</b> Ben zu Hause angekommen war, schaltete er die Konsole ein. (Partizip II = vorher)</div></div>
+</section>
+<section class="slide" data-id="partizip2" data-section="7 · Partizipialsatz">
+  <h2>Partizipialsatz: Merkpunkte</h2>
+  <div class="card tipp"><b>So erkennst du ihn:</b>
+    <ul><li>Die Gruppe endet mit einem <b>Partizip</b> (<i>singend, angekommen</i>)</li><li>kein Einleiter, <b>kein eigenes Subjekt</b> (es ist das Subjekt des Hauptsatzes)</li><li>meist durch Komma abgetrennt</li></ul></div>
+  <div class="card merke"><b>Wozu?</b> Man kann ihn in einen <b>Adverbialsatz</b> umformen, meist Zeit (<i>während, nachdem</i>), Art und Weise oder Grund.</div>
+  <div class="ex"><span class="ns">Das Handy fest in der Hand halt<span class="ein">end</span></span>, lief er los.<div class="probe">≈ Während er das Handy fest in der Hand hielt, lief er los.</div></div>
+</section>
+<section class="slide" data-id="partizip-quiz" data-section="7 · Partizipialsatz" data-gate="quiz">
+  <h2>Quiz: Partizipialsatz</h2>
+  <div class="quiz" data-quiz="partizip"></div>
+</section>
+
+<!-- RELATIVSATZ -->
+<section class="slide" data-id="relativ" data-section="Achtung: Relativsätze" data-gate="quiz">
+  <h2>Achtung: Relativsätze</h2>
+  <div class="card achtung">Ein <b>Relativsatz</b> beschreibt ein <b>Nomen</b> näher. Er beginnt mit <i>der, die, das, welcher</i>.<br>
+    <div class="ex">Der Hund, <span class="ns"><span class="ein">der</span> laut bellt</span>, gehört meiner Nachbarin.</div>
+    In der Liste der 7 Arten ist er <b>keine eigene Art</b>. Nur wenn er mit <i>wer</i> oder <i>was</i> beginnt, übernimmt er die Rolle eines Subjekt- oder Objektsatzes.</div>
+  <div class="quiz" data-quiz="relativ"></div>
+</section>
+
+<!-- STRATEGIE -->
+<section class="slide" data-id="strategie" data-section="Bestimmen lernen">
+  <h2>So bestimmst du einen Nebensatz</h2>
+  <div class="card"><ol>
+    <li><b>Nebensatz finden:</b> Einleiter? Verb am Ende? <i>zu</i> + Infinitiv? Partizip? Komma?</li>
+    <li><b>Besondere Form prüfen:</b><br>
+      <i>zu</i> + Infinitiv → Infinitivsatz<br>
+      Partizip statt Einleiter → Partizipialsatz<br>
+      Fragewort oder <i>ob</i> nach <i>fragen/wissen</i> → Interrogativsatz<br>
+      gibt Gesagtes wieder → indirekte Rede</li>
+    <li><b>Aufgabe prüfen:</b> <i>Wer oder was?</i> → Subjektsatz · <i>Wen oder was?</i> → Objektsatz · <i>Wann? Warum? Wozu? Wie?</i> → Adverbialsatz (dann Untertyp)</li>
+    <li><b>Mehrere Treffer?</b> Nenne alle und begründe.</li></ol></div>
+</section>
+
+<!-- ABSCHLUSS -->
+<section class="slide" data-id="abschluss" data-section="Abschlusstraining" data-gate="quiz">
+  <h2>Abschlusstraining (1/4)</h2>
+  <p class="small">Jetzt alle Arten gemischt. Wende die Schritte von der letzten Seite an.</p>
+  <div class="quiz" data-quiz="ab1"></div>
+</section>
+<section class="slide" data-id="abschluss2" data-section="Abschlusstraining" data-gate="quiz">
+  <h2>Abschlusstraining (2/4)</h2>
+  <div class="quiz" data-quiz="ab2"></div>
+</section>
+<section class="slide" data-id="abschluss3" data-section="Abschlusstraining" data-gate="quiz">
+  <h2>Abschlusstraining (3/4): Anwenden</h2>
+  <div class="quiz" data-quiz="ab3"></div>
+</section>
+<section class="slide" data-id="abschluss4" data-section="Abschlusstraining" data-gate="quiz">
+  <h2>Abschlusstraining (4/4): Umformen</h2>
+  <div class="quiz" data-quiz="ab4"></div>
+</section>
+
+<!-- AUFTRAG -->
+<section class="slide" data-id="auftrag" data-section="Dein Auftrag">
+  <h2>Dein Schreibauftrag (ins Heft)</h2>
+  <p>Schreibe zu einem Thema deiner Wahl (zum Beispiel dein Wochenende, Handy, Serie, Praktikum) <b>7 Sätze</b>, einen pro Art. Unterstreiche den Nebensatz und kreise den Einleiter ein.</p>
+  <div class="card">
+    <b>Satzstarter als Hilfe</b>
+    <ol>
+      <li>Subjektsatz: <i>Dass …, ärgert / freut / nervt mich.</i></li>
+      <li>Objektsatz: <i>Ich glaube / weiß / sehe, dass …</i></li>
+      <li>Infinitivsatz: <i>Es ist wichtig / schwer / schön, … zu …</i></li>
+      <li>Indirekte Rede: <i>… sagt, sie / er sei / habe …</i></li>
+      <li>Interrogativsatz: <i>Ich frage mich, warum / ob …</i></li>
+      <li>Adverbialsatz: <i>Obwohl …, … / …, weil … / …, damit …</i></li>
+      <li>Partizipialsatz: <i>… angekommen, …</i> / <i>… lachend, …</i></li>
+    </ol></div>
+  <div class="card tipp"><b>Selbstkontrolle:</b> Einleiter da? Verb im Nebensatz am Ende? Komma gesetzt? Art mit Probe begründet?</div>
+</section>
+
+<!-- SPICKZETTEL -->
+<section class="slide" data-id="spickzettel" data-section="Spickzettel">
+  <h2>Dein Spickzettel</h2>
+  <p class="small">Tippe auf eine Art, um sie zu öffnen.</p>
+  <details><summary>Subjektsatz</summary><p><b>Aufgabe:</b> ersetzt das Subjekt<br><b>Probe:</b> Wer oder was …? / <i>das, es</i><br><b>Einleiter:</b> dass, wer, was, ob<br><b>Beispiel:</b> Dass es regnet, nervt mich.</p></details>
+  <details><summary>Objektsatz</summary><p><b>Aufgabe:</b> ersetzt das Objekt<br><b>Probe:</b> Wen oder was …?<br><b>Einleiter:</b> dass, ob, was, wer, wie<br><b>Beispiel:</b> Ich sehe, dass du lachst.</p></details>
+  <details><summary>Infinitivsatz</summary><p><b>Erkennung:</b> <i>zu</i> + Infinitiv, kein eigenes Subjekt<br><b>Besonderheit:</b> oft Variante von Subjekt- oder Objektsatz, durch Nomen ersetzbar; <i>um/ohne/statt … zu</i> = Adverbialsatz<br><b>Beispiel:</b> Es ist verboten, hier zu rauchen.</p></details>
+  <details><summary>Indirekte Rede</summary><p><b>Aufgabe:</b> gibt Gesagtes oder Gedachtes wieder<br><b>Erkennung:</b> Verb des Sagens/Denkens, <i>dass</i> oder Konjunktiv I<br><b>Beispiel:</b> Mia sagt, sie habe keine Zeit.</p></details>
+  <details><summary>Interrogativsatz</summary><p><b>Aufgabe:</b> eingebaute Frage<br><b>Einleiter:</b> Fragewort oder <i>ob</i><br><b>Beispiel:</b> Ich frage mich, ob Montag wirklich sein muss.</p></details>
+  <details><summary>Adverbialsatz</summary><p><b>Temporal</b> (Wann?): als, wenn, während, bevor, nachdem<br><b>Kausal</b> (Warum?): weil, da<br><b>Konditional</b> (Bedingung): wenn, falls<br><b>Konzessiv</b> (Gegengrund): obwohl<br><b>Final</b> (Wozu?): damit, um … zu<br><b>Konsekutiv</b> (Folge): so … dass, sodass<br><b>Modal</b> (Wie?): indem, ohne dass, ohne … zu</p></details>
+  <details><summary>Partizipialsatz</summary><p><b>Erkennung:</b> Partizip statt Einleiter + Verb, kein eigenes Subjekt<br><b>Beispiel:</b> Laut singend ging Mia durch den Flur. ≈ Während Mia laut sang, …</p></details>
+</section>
+
+<!-- ERGEBNIS -->
+<section class="slide" data-id="ergebnis" data-section="Ergebnis">
+  <h2>Dein Ergebnis</h2>
+  <p class="small">Gewertet werden Antworten, die du beim ersten Versuch richtig hattest.</p>
+  <div id="resultBox"></div>
+  <div class="card merke" id="resultMsg"></div>
+</section>
+
+  </main>
+
+  <footer>
+    <button id="btnPrev" class="btn" type="button">← Zurück</button>
+    <div id="gateMsg" aria-live="polite"></div>
+    <button id="btnNext" class="btn primary" type="button">Weiter →</button>
+  </footer>
+</div>
+
+<div id="menu" role="dialog" aria-modal="true" aria-label="Inhalt">
+  <div id="menuBox"><h2>Inhalt</h2><div id="menuList"></div><button id="menuClose" class="btn" type="button" style="margin-top:10px;width:100%">Schließen</button></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Daten: Quizfragen ---------- */
+/* t = Frage, o = Antworten, a = Index der richtigen Antwort, e = Erklärung, h = Tipp, fix = Reihenfolge nicht mischen */
+var QUIZ = {
+  grund:{cat:'grund',q:[
+    {t:'Welcher Satz ist ein Hauptsatz, kann also allein stehen?',
+     o:['Weil ich müde bin.','Ich bin müde.','Dass er kommt.','Obwohl es regnet.'],a:1,
+     e:'Nur „Ich bin müde.“ ist ein vollständiger Gedanke. Die anderen drei beginnen mit einem Einleiter (weil, dass, obwohl) und brauchen einen Hauptsatz.',
+     h:'Frage dich: Ergibt der Satz allein einen vollständigen Gedanken?'},
+    {t:'Wo steht das konjugierte Verb im Nebensatz?',
+     o:['An zweiter Stelle','Ganz am Ende','Ganz am Anfang','Das ist egal'],a:1,fix:true,
+     e:'Im Nebensatz steht das Verb am Ende: „…, weil ich Hunger <u>habe</u>.“',
+     h:'Denke an: „…, weil ich Hunger habe.“ Wo steht habe?'},
+    {t:'In welchem Satz steht der Nebensatz am <b>Satzanfang</b>?',
+     o:['Wenn es klingelt, rennen alle raus.','Alle rennen raus, wenn es klingelt.','Es klingelt, und alle rennen raus.','Alle rennen raus.'],a:0,
+     e:'„Wenn es klingelt“ steht vorn. Danach folgt sofort das Verb des Hauptsatzes: „…, <u>rennen</u> alle raus.“',
+     h:'Suche den Satz, der mit einem Einleiter beginnt und nach dem Komma weitergeht.'},
+    {t:'Wie viele Nebensätze enthält dieser Satz? „Ich glaube, dass sie kommt, weil sie es versprochen hat.“',
+     o:['0','1','2','3'],a:2,fix:true,
+     e:'Es sind zwei: „dass sie kommt“ und „weil sie es versprochen hat“. Beide haben einen Einleiter und das Verb am Ende.',
+     h:'Zähle die Einleiter (dass, weil).'}
+  ]},
+  subjekt:{cat:'subjekt',q:[
+    {t:'Welcher Satz enthält einen <b>Subjektsatz</b>?',
+     o:['Ich weiß, dass du müde bist.','Dass die Pause nur zehn Minuten dauert, ärgert alle.','Ich bleibe da, weil ich müde bin.','Er sagt, er sei müde.'],a:1,
+     e:'Wer oder was ärgert alle? → dass die Pause nur zehn Minuten dauert. Der Nebensatz ist das Subjekt.',
+     h:'Frage: Wer oder was + Verb des Hauptsatzes. Antwortet der Nebensatz?'},
+    {t:'„Wer zuletzt kommt, räumt auf.“ Mit welcher Frage findest du den Nebensatz?',
+     o:['Wer oder was räumt auf?','Wen oder was räumt er auf?','Wann räumt er auf?','Warum räumt er auf?'],a:0,
+     e:'Der ganze Nebensatz antwortet auf „Wer räumt auf?“. Er ist das Subjekt.',
+     h:'Es geht um die Frage nach dem Subjekt (Nominativ).'},
+    {t:'„Dass morgen kein Unterricht ist, freut alle.“ Welches Wort kann den Nebensatz ersetzen?',
+     o:['Das','Dort','Damals','Darum'],a:0,fix:true,
+     e:'Ersatzprobe: Der Nebensatz lässt sich durch „das“ ersetzen: „Das freut alle.“',
+     h:'Welches kurze Wort steht für einen ganzen Gedanken?'}
+  ]},
+  objekt:{cat:'objekt',q:[
+    {t:'„Er hofft, dass die Schularbeit gut ausgeht.“ Welche Art von Nebensatz ist das?',
+     o:['Subjektsatz','Objektsatz','Kausalsatz','Partizipialsatz'],a:1,
+     e:'Wen oder was hofft er? → dass die Schularbeit gut ausgeht. Das ist ein Objektsatz.',
+     h:'Stelle die Frage Wen oder was hofft er?'},
+    {t:'Satz A: „Dass du uns hilfst, freut mich.“ Satz B: „Ich weiß, dass du uns hilfst.“ Welche Aussage stimmt?',
+     o:['A ist ein Subjektsatz, B ein Objektsatz.','A ist ein Objektsatz, B ein Subjektsatz.','Beide sind Subjektsätze.','Beide sind Objektsätze.'],a:0,
+     e:'A: Wer oder was freut mich? → Subjekt. B: Wen oder was weiß ich? → Objekt.',
+     h:'Bilde bei beiden Sätzen die Frage mit dem Verb des Hauptsatzes.'},
+    {t:'Welcher Satz enthält einen <b>Objektsatz</b>?',
+     o:['Sie sieht, dass es schneit.','Dass es schneit, freut sie.','Sie geht raus, weil es schneit.','Sie freut sich, wenn es schneit.'],a:0,
+     e:'Was sieht sie? → dass es schneit. Im zweiten Satz ist der Nebensatz das Subjekt, in den anderen zwei ein Adverbialsatz.',
+     h:'Suche den Satz, in dem der Nebensatz auf „Wen oder was?“ antwortet.'}
+  ]},
+  infinitiv:{cat:'infinitiv',q:[
+    {t:'Welcher Satz enthält einen <b>Infinitivsatz</b>?',
+     o:['Ich versuche, früher aufzustehen.','Ich hoffe, dass ich früher aufstehe.','Weil ich früh aufstehe, bin ich müde.','Ich stehe früh auf, damit ich pünktlich bin.'],a:0,
+     e:'„früher aufzustehen“ hat zu + Infinitiv und kein eigenes Subjekt. Die anderen Nebensätze haben einen Einleiter und ein eigenes Subjekt.',
+     h:'Suche zu + Infinitiv ohne Einleiter.'},
+    {t:'„Es ist verboten, im Unterricht zu essen.“ Durch welches Nomen kann man den Infinitivsatz ersetzen?',
+     o:['das Essen','die Essenszeit','der Esser','das Gegessene'],a:0,fix:true,
+     e:'Aus dem Verb wird ein Nomen: „Das Essen im Unterricht ist verboten.“',
+     h:'Aus dem Verb essen wird das Nomen …?'},
+    {t:'„Ich versuche, früher aufzustehen.“ Warum steht „zu“ mitten im Wort?',
+     o:['„aufstehen“ ist ein trennbares Verb: zu steht zwischen Vorsilbe und Verb.','„aufstehen“ ist ein Nomen.','„zu“ ersetzt hier den Einleiter „dass“.','„aufstehen“ ist ein Partizip.'],a:0,
+     e:'Bei trennbaren Verben steht „zu“ zwischen Vorsilbe und Verb und wird zusammengeschrieben: auf<b>zu</b>stehen.',
+     h:'auf – stehen: Das Verb besteht aus zwei Teilen.'}
+  ]},
+  indirekt:{cat:'indirekt',q:[
+    {t:'Welcher Satz ist <b>indirekte Rede</b>?',
+     o:['Mia ruft: „Komm endlich!“','Mia sagt, sie sei gleich fertig.','Weil Mia fertig ist, gehen wir.','Mia hofft auf gutes Wetter.'],a:1,
+     e:'Hier wird wiedergegeben, was Mia gesagt hat, ohne Anführungszeichen und mit Konjunktiv I (sei).',
+     h:'Suche ein Verb des Sagens und einen Nebensatz ohne Anführungszeichen.'},
+    {t:'Jan sagt: „Ich bin müde.“ Welches Wort steht in der indirekten Rede für „ich“? „Jan sagt, … sei müde.“',
+     o:['er','ich','du','wir'],a:0,fix:true,
+     e:'Jan spricht von sich selbst, also: „Jan sagt, er sei müde.“',
+     h:'Wer ist müde?'}
+  ]},
+  interrog:{cat:'interrog',q:[
+    {t:'Welcher Satz enthält einen <b>Interrogativsatz</b>?',
+     o:['Sag mir, wann der Film beginnt.','Ich hoffe, dass der Film bald beginnt.','Der Film beginnt, weil alle da sind.','Wir gehen ins Kino, damit wir den Film sehen.'],a:0,
+     e:'„wann der Film beginnt“ ist eine eingebaute Frage mit Fragewort. Die anderen Nebensätze beginnen mit dass, weil und damit.',
+     h:'Suche einen Nebensatz, der mit einem Fragewort oder „ob“ beginnt.'},
+    {t:'„Kommt Elif mit?“ → „Ich weiß nicht, ____ Elif mitkommt.“',
+     o:['ob','wer','dass','warum'],a:0,fix:true,
+     e:'Bei einer Ja/Nein-Frage leitet „ob“ den indirekten Fragesatz ein.',
+     h:'Man kann mit Ja oder Nein antworten.'},
+    {t:'Welcher Satz braucht am Ende ein <b>Fragezeichen</b>?',
+     o:['Kannst du mir sagen, wann der Bus fährt','Ich weiß nicht, wann der Bus fährt','Keiner weiß, wann der Bus fährt','Sie fragte, wann der Bus fährt'],a:0,
+     e:'Hier ist der Hauptsatz („Kannst du mir sagen …“) selbst eine Frage. Bei den anderen ist der Hauptsatz eine Aussage.',
+     h:'Entscheidend ist der Hauptsatz, nicht der Nebensatz.'}
+  ]},
+  adv1:{cat:'adverbial',q:[
+    {t:'„Obwohl es schneit, geht Mia joggen.“ Welche Art von Adverbialsatz ist das?',
+     o:['Konzessivsatz','Kausalsatz','Konditionalsatz','Finalsatz'],a:0,
+     e:'„obwohl“ nennt einen Gegengrund: Es schneit, trotzdem geht Mia joggen.',
+     h:'Gibt es einen Grund, der etwas hätte verhindern können?'},
+    {t:'„Ich lerne Vokabeln, damit ich in Englisch eine gute Note bekomme.“ Welche Art?',
+     o:['Finalsatz','Kausalsatz','Konsekutivsatz','Temporalsatz'],a:0,
+     e:'„damit“ nennt das Ziel (Wozu lerne ich?). Das ist ein Finalsatz.',
+     h:'Frage: Wozu lerne ich Vokabeln?'},
+    {t:'„Der Film war so spannend, dass niemand aufs Handy schaute.“ Welche Art?',
+     o:['Konsekutivsatz','Kausalsatz','Finalsatz','Modalsatz'],a:0,
+     e:'„so … dass“ nennt die Folge. Das ist ein Konsekutivsatz.',
+     h:'Was ist die Folge davon, dass der Film so spannend war?'}
+  ]},
+  adv2:{cat:'adverbial',q:[
+    {t:'„Sie schloss die Tür, ohne einen Ton zu sagen.“ Welche Art von Adverbialsatz?',
+     o:['Modalsatz','Finalsatz','Temporalsatz','Konditionalsatz'],a:0,
+     e:'„ohne … zu“ beschreibt die Art und Weise (Wie schloss sie die Tür?). Er ist ein Infinitivsatz in der Funktion eines Modalsatzes.',
+     h:'Frage: Wie schloss sie die Tür?'},
+    {t:'„Wenn du pünktlich bist, bekommst du ein Stück Kuchen.“ Welche Art?',
+     o:['Konditionalsatz','Temporalsatz','Konzessivsatz','Kausalsatz'],a:0,
+     e:'Probe: „Falls du pünktlich bist, …“ passt. Es geht um eine Bedingung.',
+     h:'Setze „falls“ für „wenn“ ein. Passt es?'},
+    {t:'„Während ich koche, deckst du den Tisch.“ Welche Art?',
+     o:['Temporalsatz','Konditionalsatz','Kausalsatz','Finalsatz'],a:0,
+     e:'„während“ nennt hier die Zeit (gleichzeitig). Frage: Wann deckst du den Tisch?',
+     h:'Die Frage lautet: Wann?'},
+    {t:'Welche Frage gehört zu einem Satz mit <i>damit</i>?',
+     o:['Wozu? (Ziel)','Warum? (Grund)','Wann? (Zeit)','Unter welcher Bedingung?'],a:0,
+     e:'„damit“ leitet einen Finalsatz ein. Er nennt das Ziel einer Handlung.',
+     h:'Welche Frage fragt nach einer Absicht?'}
+  ]},
+  partizip:{cat:'partizip',q:[
+    {t:'„Erschöpft nach Hause gekommen, fiel Lea aufs Sofa.“ Welcher Einleiter passt, wenn du daraus einen Nebensatz bildest?',
+     o:['nachdem','damit','obwohl','ob'],a:0,fix:true,
+     e:'Partizip II („gekommen“) drückt aus, dass etwas vorher passiert ist: „Nachdem sie erschöpft nach Hause gekommen war, fiel Lea aufs Sofa.“',
+     h:'Was geschah zuerst: das Ankommen oder das Hinfallen?'},
+    {t:'Welche Gruppe ist ein <b>Partizipialsatz</b>?',
+     o:['Das Handy fest in der Hand haltend, lief er los.','Um das Handy zu holen, lief er los.','Weil das Handy klingelte, lief er los.','Er sagte, er sei müde.'],a:0,
+     e:'„haltend“ ist ein Partizip I. Es gibt keinen Einleiter und kein eigenes Subjekt.',
+     h:'Suche ein Partizip am Ende der Gruppe (-end oder ge-…).'},
+    {t:'Was drückt ein <b>Partizip I</b> (zum Beispiel <i>singend</i>) meist aus?',
+     o:['Etwas passiert gleichzeitig mit dem Hauptsatz.','Etwas passierte vor dem Hauptsatz.','Etwas passiert erst danach.','Eine Bedingung.'],a:0,fix:true,
+     e:'Partizip I = gleichzeitig: „Laut singend ging Mia durch den Flur.“ (während sie sang)',
+     h:'Denke an „Laut singend ging Mia …“'}
+  ]},
+  relativ:{cat:'relativ',q:[
+    {t:'Welcher Satz enthält einen Relativsatz, der ein <b>Nomen näher beschreibt</b>?',
+     o:['Die Tasche, die ich gestern gekauft habe, ist rot.','Ich weiß, dass die Tasche rot ist.','Weil die Tasche rot ist, fällt sie auf.','Wann die Tasche kam, ist unklar.'],a:0,
+     e:'„die ich gestern gekauft habe“ beschreibt das Nomen „Tasche“. Der Relativsatz beginnt mit „die“.',
+     h:'Suche einen Nebensatz, der mit der, die oder das beginnt und ein Nomen beschreibt.'}
+  ]},
+  ab1:{cat:'abschluss',q:[
+    {t:'„Mich überrascht, dass Elif so gut singt.“ Welche Art?',
+     o:['Subjektsatz','Objektsatz','Adverbialsatz','Partizipialsatz'],a:0,
+     e:'Wer oder was überrascht mich? → dass Elif so gut singt. Ersatz: „Das überrascht mich.“',
+     h:'Bilde die Frage mit Wer oder was + Verb des Hauptsatzes.'},
+    {t:'„Tom behauptet, er habe das Handy nicht angefasst.“ Welche Art?',
+     o:['Indirekte Rede','Infinitivsatz','Kausalsatz','Partizipialsatz'],a:0,
+     e:'Ein Verb des Sagens („behauptet“) leitet wieder, was Tom gesagt hat, mit Konjunktiv I („habe“).',
+     h:'Wird hier etwas wiedergegeben, das jemand gesagt hat?'},
+    {t:'„Ich möchte wissen, wer den Kuchen gebacken hat.“ Welche Art?',
+     o:['Interrogativsatz','Infinitivsatz','Konsekutivsatz','Partizipialsatz'],a:0,
+     e:'Eine eingebaute Frage mit dem Fragewort „wer“. Zugleich ist der Nebensatz ein Objektsatz (Was möchte ich wissen?).',
+     h:'Achte auf den Einleiter.'},
+    {t:'„Sie ging nach Hause, ohne sich zu verabschieden.“ Welche Art von Adverbialsatz?',
+     o:['Modalsatz','Finalsatz','Subjektsatz','Konditionalsatz'],a:0,
+     e:'„ohne … zu“ beschreibt die Art und Weise. Das ist ein Modalsatz in Form eines Infinitivsatzes.',
+     h:'Frage: Wie ging sie nach Hause?'}
+  ]},
+  ab2:{cat:'abschluss',q:[
+    {t:'„Vom Regen überrascht, rannte Lea zur Haltestelle.“ Welche Art?',
+     o:['Partizipialsatz','Relativsatz','Objektsatz','Finalsatz'],a:0,
+     e:'„überrascht“ ist ein Partizip II. Die Gruppe hat keinen Einleiter und kein eigenes Subjekt.',
+     h:'Suche das Partizip.'},
+    {t:'„Es ist anstrengend, jeden Morgen so früh aufzustehen.“ Welche Art?',
+     o:['Infinitivsatz','Kausalsatz','Interrogativsatz','Indirekte Rede'],a:0,
+     e:'zu + Infinitiv („aufzustehen“) ohne Einleiter und ohne eigenes Subjekt.',
+     h:'Suche zu + Infinitiv.'},
+    {t:'Welche Aussage über den Satz „Ich weiß, wer das war.“ stimmt?',
+     o:['Interrogativsatz und zugleich Objektsatz','Nur ein Subjektsatz','Ein Partizipialsatz','Ein Finalsatz'],a:0,
+     e:'Der Nebensatz beginnt mit dem Fragewort „wer“ (Interrogativsatz) und beantwortet die Frage „Was weiß ich?“ (Objektsatz). Beide Bestimmungen sind richtig.',
+     h:'Prüfe beides: den Einleiter und die Frage nach dem Objekt.'}
+  ]},
+  ab3:{cat:'abschluss',q:[
+    {t:'„Ich esse Gemüse. Ich will gesund bleiben.“ Welcher Einleiter bildet einen <b>Finalsatz</b> (Wozu?)?',
+     o:['damit','obwohl','weil','bevor'],a:0,fix:true,
+     e:'„damit“ nennt das Ziel: „Ich esse Gemüse, damit ich gesund bleibe.“ Das Verb steht am Ende.',
+     h:'Welcher Einleiter nennt eine Absicht?'},
+    {t:'„Weil es regnet, bleiben wir zu Hause.“ Wo steht das Verb des Hauptsatzes?',
+     o:['Direkt nach dem Komma','Am Satzende','Vor dem Komma','Nach „zu Hause“'],a:0,fix:true,
+     e:'Nach einem vorangestellten Nebensatz kommt sofort das Verb des Hauptsatzes: „…, <u>bleiben</u> wir zu Hause.“',
+     h:'Nach dem Komma steht das Verb.'},
+    {t:'„Es war sehr kalt. Wir sind trotzdem schwimmen gegangen.“ Welcher Einleiter bildet einen <b>Konzessivsatz</b>?',
+     o:['obwohl','weil','damit','wenn'],a:0,fix:true,
+     e:'„trotzdem“ zeigt einen Gegengrund: „Obwohl es sehr kalt war, sind wir schwimmen gegangen.“',
+     h:'Welcher Einleiter drückt „trotzdem“ aus?'}
+  ]},
+  ab4:{cat:'abschluss',q:[
+    {t:'Du formst „Das Rauchen ist hier verboten.“ in einen Infinitivsatz um: „Es ist verboten, hier ____ rauchen.“ Welches Wort fehlt?',
+     o:['zu','um','dass','ob'],a:0,fix:true,
+     e:'Aus dem Nomen wird ein Infinitivsatz: „Es ist verboten, hier zu rauchen.“',
+     h:'Welches Wort steht direkt vor dem Infinitiv?'},
+    {t:'„Wegen des Regens bleiben wir zu Hause.“ Du formst in einen Nebensatz um: „____ es regnet, bleiben wir zu Hause.“',
+     o:['Weil','Obwohl','Damit','Bevor'],a:0,fix:true,
+     e:'Wegen = Grund, also ein Kausalsatz: „Weil es regnet, bleiben wir zu Hause.“',
+     h:'Wegen nennt einen Grund. Welcher Einleiter auch?'},
+    {t:'„Laut lachend rannte Ben aus dem Raum.“ Welcher Einleiter passt für einen Nebensatz?',
+     o:['während','nachdem','damit','obwohl'],a:0,fix:true,
+     e:'Partizip I = gleichzeitig: „Während er laut lachte, rannte Ben aus dem Raum.“',
+     h:'Passiert beides zur gleichen Zeit?'}
+  ]}
+};
+
+var MARK = {
+  grund:{cat:'grund',s:[
+    {w:['Ich','bleibe','heute','zu','Hause,','weil','ich','Bauchweh','habe.'],a:[5,8],e:'Nebensatz: „weil ich Bauchweh habe“. Einleiter: weil. Das Verb steht am Ende.'},
+    {w:['Wenn','der','Bus','kommt,','steigen','alle','ein.'],a:[0,3],e:'Nebensatz: „Wenn der Bus kommt“. Er steht vorn, danach folgt direkt das Verb „steigen“.'},
+    {w:['Lena','sagt,','dass','die','Pizza','längst','kalt','ist.'],a:[2,7],e:'Nebensatz: „dass die Pizza längst kalt ist“. Einleiter: dass. Das Verb „ist“ steht am Ende.'},
+    {w:['Ich','frage','mich,','ob','Montag','wirklich','sein','muss.'],a:[3,7],e:'Nebensatz: „ob Montag wirklich sein muss“. Einleiter: ob. Das Verb „muss“ steht am Ende.'}
+  ]}
+};
+
+var CATS = [
+  {id:'grund',label:'Grundlagen',slide:'hsns'},
+  {id:'subjekt',label:'Subjektsatz',slide:'subjekt'},
+  {id:'objekt',label:'Objektsatz',slide:'objekt'},
+  {id:'infinitiv',label:'Infinitivsatz',slide:'infinitiv'},
+  {id:'indirekt',label:'Indirekte Rede',slide:'indirekt'},
+  {id:'interrog',label:'Interrogativsatz',slide:'interrog'},
+  {id:'adverbial',label:'Adverbialsatz',slide:'adverbial'},
+  {id:'partizip',label:'Partizipialsatz',slide:'partizip'},
+  {id:'relativ',label:'Relativsätze',slide:'relativ'},
+  {id:'abschluss',label:'Abschlusstraining',slide:'strategie'}
+];
+
+/* ---------- Zustand ---------- */
+var KEY='nebensaetze-selbststudium-v1';
+var st={q:{},s:{},m:{},md:{},max:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){st.q=p.q||{};st.s=p.s||{};st.m=p.m||{};st.md=p.md||{};st.max=p.max||0;}}}catch(e){}
+function persist(){try{st.max=Math.max(st.max||0,maxIdx);localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var idx=0,maxIdx=0;
+var btnPrev=document.getElementById('btnPrev'),btnNext=document.getElementById('btnNext');
+var gateMsg=document.getElementById('gateMsg');
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- Quiz bauen ---------- */
+function buildQuiz(el){
+  var id=el.getAttribute('data-quiz'),def=QUIZ[id];
+  el._n=def.q.length;el._solved=0;el._done=false;
+  def.q.forEach(function(q,qi){
+    var key=id+'-'+qi;
+    var box=document.createElement('div');box.className='q';
+    var t=document.createElement('p');t.className='qtext';
+    t.innerHTML='<span class="qn">'+(qi+1)+'</span>'+q.t;
+    box.appendChild(t);
+    var wrap=document.createElement('div');wrap.className='opts';
+    var fb=document.createElement('div');fb.className='fb';fb.setAttribute('aria-live','polite');
+    var order=q.o.map(function(_,i){return i;});
+    if(!q.fix)order=shuffle(order);
+    var solved=false,attempts=0,buttons=[];
+    function markSolved(){
+      solved=true;el._solved++;
+      if(el._solved===el._n){el._done=true;}
+    }
+    order.forEach(function(i){
+      var b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=q.o[i];
+      b.addEventListener('click',function(){
+        if(solved)return;
+        attempts++;
+        if(i===q.a){
+          b.classList.add('correct');
+          fb.className='fb ok';fb.innerHTML='<b>Richtig.</b> '+q.e;
+          if(!(key in st.q))st.q[key]=attempts===1?1:0;
+          st.s[key]=1;
+          buttons.forEach(function(x){x.disabled=true;});
+          markSolved();persist();refreshGate();
+        }else{
+          b.classList.add('wrong');b.disabled=true;
+          fb.className='fb bad';fb.innerHTML='<b>Noch nicht.</b> '+(q.h||'Lies die Frage noch einmal und prüfe jede Antwort.');
+          if(!(key in st.q))st.q[key]=0;
+          persist();
+        }
+      });
+      wrap.appendChild(b);buttons.push(b);
+      if(i===q.a)b._correct=true;
+    });
+    box.appendChild(wrap);box.appendChild(fb);el.appendChild(box);
+    if(st.s[key]){
+      buttons.forEach(function(b){b.disabled=true;if(b._correct){b.classList.add('correct');}});
+      fb.className='fb ok';fb.innerHTML='<b>Richtig.</b> '+q.e;
+      markSolved();
+    }
+  });
+}
+
+/* ---------- Markieraufgabe bauen ---------- */
+function buildMark(el){
+  var id=el.getAttribute('data-mark'),def=MARK[id];
+  el._done=false;
+  var attempts=0,locked=false;
+  var sels=def.s.map(function(){return {};});
+  var toks=[],fbs=[];
+  def.s.forEach(function(s,si){
+    var row=document.createElement('div');row.className='msent';
+    var num=document.createElement('span');num.className='num';num.textContent=(si+1)+'.';row.appendChild(num);
+    toks[si]=[];
+    s.w.forEach(function(w,wi){
+      var b=document.createElement('button');b.type='button';b.className='tok';b.textContent=w;
+      b.addEventListener('click',function(){
+        if(locked)return;
+        sels[si][wi]=!sels[si][wi];
+        b.classList.toggle('sel',!!sels[si][wi]);
+        b.classList.remove('ok','bad','miss');
+      });
+      row.appendChild(b);toks[si].push(b);
+    });
+    var f=document.createElement('div');f.className='mfb';row.appendChild(f);fbs[si]=f;
+    el.appendChild(row);
+  });
+  var ctl=document.createElement('div');ctl.className='mrow';
+  var chk=document.createElement('button');chk.type='button';chk.className='btn primary';chk.textContent='Prüfen';
+  var msg=document.createElement('div');msg.className='small';msg.setAttribute('aria-live','polite');
+  ctl.appendChild(chk);ctl.appendChild(msg);el.appendChild(ctl);
+  function evaluate(showSolution){
+    var perfect=0;
+    def.s.forEach(function(s,si){
+      var allOk=true;
+      toks[si].forEach(function(b,wi){
+        var should=wi>=s.a[0]&&wi<=s.a[1];
+        var is=!!sels[si][wi];
+        b.classList.remove('sel','ok','bad','miss');
+        if(is&&should)b.classList.add('ok');
+        else if(is&&!should){b.classList.add('bad');allOk=false;}
+        else if(!is&&should){b.classList.add('miss');allOk=false;}
+      });
+      if(allOk)perfect++;
+      fbs[si].textContent=showSolution?s.e:(allOk?'Richtig.':'');
+    });
+    return perfect;
+  }
+  function finish(){
+    locked=true;el._done=true;st.md[id]=1;persist();refreshGate();
+    chk.disabled=true;
+  }
+  chk.addEventListener('click',function(){
+    if(locked)return;
+    attempts++;
+    var perfect=evaluate(false);
+    var total=def.s.length;
+    if(!(id in st.m)){st.m[id]={ok:perfect,total:total};}
+    if(perfect===total){msg.textContent='Alle '+total+' Sätze richtig.';evaluate(true);finish();}
+    else if(attempts>=2){msg.textContent=perfect+' von '+total+' richtig. Hier siehst du die Lösung.';
+      def.s.forEach(function(s,si){toks[si].forEach(function(b,wi){sels[si][wi]=(wi>=s.a[0]&&wi<=s.a[1]);});});
+      evaluate(true);finish();}
+    else{msg.textContent=perfect+' von '+total+' richtig. Grün = richtig, rot = gehört nicht dazu, gestrichelt = fehlt noch. Ändere und prüfe noch einmal.';}
+    persist();
+  });
+  if(st.md[id]){
+    def.s.forEach(function(s,si){toks[si].forEach(function(b,wi){sels[si][wi]=(wi>=s.a[0]&&wi<=s.a[1]);});});
+    evaluate(true);locked=true;el._done=true;chk.disabled=true;msg.textContent='Erledigt.';
+  }
+}
+
+/* ---------- Aufdeckkarten ---------- */
+[].forEach.call(document.querySelectorAll('.reveal'),function(b){
+  b.addEventListener('click',function(){b.classList.add('open');b.setAttribute('data-seen','1');refreshGate();});
+});
+
+/* ---------- Gate ---------- */
+function slideDone(s){
+  var ok=true;
+  [].forEach.call(s.querySelectorAll('.quiz'),function(q){if(!q._done)ok=false;});
+  [].forEach.call(s.querySelectorAll('.mark'),function(m){if(!m._done)ok=false;});
+  [].forEach.call(s.querySelectorAll('.reveal'),function(r){if(r.getAttribute('data-seen')!=='1')ok=false;});
+  return ok;
+}
+function refreshGate(){
+  var s=slides[idx],done=slideDone(s),last=idx===slides.length-1;
+  btnPrev.disabled=idx===0;
+  btnNext.disabled=!done||last;
+  btnNext.textContent=last?'Fertig':'Weiter →';
+  var msg='';
+  if(!done){
+    if(s.querySelector('.reveal'))msg='Tippe alle Karten an.';
+    else if(s.querySelector('.mark'))msg='Prüfe die Aufgabe, um weiterzugehen.';
+    else msg='Löse alle Fragen, um weiterzugehen.';
+  }
+  gateMsg.textContent=msg;
+}
+
+/* ---------- Ergebnis ---------- */
+function buildResults(){
+  var tot={},ok={};
+  CATS.forEach(function(c){tot[c.id]=0;ok[c.id]=0;});
+  Object.keys(QUIZ).forEach(function(id){
+    var def=QUIZ[id];
+    def.q.forEach(function(q,qi){
+      var key=id+'-'+qi;
+      if(key in st.q){tot[def.cat]++;ok[def.cat]+=st.q[key]?1:0;}
+    });
+  });
+  Object.keys(MARK).forEach(function(id){
+    var m=st.m[id];if(m){tot[MARK[id].cat]+=m.total;ok[MARK[id].cat]+=m.ok;}
+  });
+  var box=document.getElementById('resultBox');box.innerHTML='';
+  var allT=0,allO=0,weak=[];
+  CATS.forEach(function(c){
+    if(!tot[c.id])return;
+    allT+=tot[c.id];allO+=ok[c.id];
+    var pct=Math.round(100*ok[c.id]/tot[c.id]);
+    var row=document.createElement('div');row.className='resrow';
+    var head=document.createElement('div');head.className='head';
+    var lab=document.createElement('span');lab.innerHTML='<b>'+c.label+'</b> · '+ok[c.id]+' von '+tot[c.id];
+    head.appendChild(lab);
+    if(pct<70){
+      weak.push(c.label);
+      var jb=document.createElement('button');jb.type='button';jb.className='linkbtn';jb.textContent='Wiederholen';
+      jb.addEventListener('click',function(){jumpTo(c.slide);});
+      head.appendChild(jb);
+    }
+    row.appendChild(head);
+    var m=document.createElement('div');m.className='meter';
+    var f=document.createElement('div');f.style.width=pct+'%';
+    if(pct<50)f.className='low';else if(pct<70)f.className='mid';
+    m.appendChild(f);row.appendChild(m);box.appendChild(row);
+  });
+  var msg=document.getElementById('resultMsg');
+  if(!allT){msg.innerHTML='Noch keine Aufgaben bearbeitet.';return;}
+  var pctAll=Math.round(100*allO/allT);
+  var txt='<b>Gesamt: '+allO+' von '+allT+' beim ersten Versuch richtig ('+pctAll+' %).</b><br>';
+  if(weak.length){txt+='Wiederhole noch einmal: '+weak.join(', ')+'. Nutze die Buttons oben und den Spickzettel.';}
+  else{txt+='Sehr gut. Bring deine 7 Sätze aus dem Schreibauftrag und deinen Spickzettel mit in den Unterricht.';}
+  msg.innerHTML=txt;
+}
+
+/* ---------- Navigation ---------- */
+function show(i){
+  idx=i;
+  slides.forEach(function(s,k){s.classList.toggle('active',k===i);});
+  slides[i].scrollTop=0;
+  maxIdx=Math.max(maxIdx,i);
+  var pct=slides.length>1?Math.round(100*i/(slides.length-1)):0;
+  document.getElementById('barFill').style.width=pct+'%';
+  document.querySelector('.bar').setAttribute('aria-valuenow',pct);
+  document.getElementById('sectionName').textContent=slides[i].getAttribute('data-section')||'';
+  document.getElementById('pageNo').textContent='Seite '+(i+1)+' von '+slides.length;
+  if(slides[i].getAttribute('data-id')==='ergebnis')buildResults();
+  refreshGate();persist();
+}
+function jumpTo(id){
+  for(var i=0;i<slides.length;i++){if(slides[i].getAttribute('data-id')===id){show(i);return;}}
+}
+btnNext.addEventListener('click',function(){if(!btnNext.disabled&&idx<slides.length-1)show(idx+1);});
+btnPrev.addEventListener('click',function(){if(idx>0)show(idx-1);});
+document.addEventListener('keydown',function(e){
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
+  if(e.key==='ArrowRight'){if(!btnNext.disabled){e.preventDefault();btnNext.click();}}
+  else if(e.key==='ArrowLeft'){if(!btnPrev.disabled){e.preventDefault();btnPrev.click();}}
+  else if(e.key==='Escape'){closeMenu();}
+});
+
+/* ---------- Menü ---------- */
+var menu=document.getElementById('menu'),menuList=document.getElementById('menuList');
+function openMenu(){
+  menuList.innerHTML='';
+  var seen={};
+  slides.forEach(function(s,i){
+    var sec=s.getAttribute('data-section');
+    if(seen[sec])return;seen[sec]=true;
+    var b=document.createElement('button');b.type='button';b.className='item';
+    b.textContent=sec+' (ab Seite '+(i+1)+')';
+    b.disabled=i>maxIdx;
+    b.addEventListener('click',function(){closeMenu();show(i);});
+    menuList.appendChild(b);
+  });
+  menu.classList.add('show');
+}
+function closeMenu(){menu.classList.remove('show');}
+document.getElementById('menuBtn').addEventListener('click',openMenu);
+document.getElementById('menuClose').addEventListener('click',closeMenu);
+menu.addEventListener('click',function(e){if(e.target===menu)closeMenu();});
+
+/* ---------- Start ---------- */
+[].forEach.call(document.querySelectorAll('.quiz'),buildQuiz);
+[].forEach.call(document.querySelectorAll('.mark'),buildMark);
+
+var rb=document.getElementById('resumeBox');
+if(st.max>0){
+  rb.innerHTML='<div class="card"><b>Du hast schon angefangen.</b><br><span class="small">Zuletzt erreicht: Seite '+(st.max+1)+'.</span><div class="mrow"><button type="button" class="btn primary" id="resumeBtn">Weitermachen</button><button type="button" class="btn" id="restartBtn">Neu starten</button></div></div>';
+  document.getElementById('resumeBtn').addEventListener('click',function(){maxIdx=st.max;show(Math.min(st.max,slides.length-1));});
+  document.getElementById('restartBtn').addEventListener('click',function(){try{localStorage.removeItem(KEY);}catch(e){}location.reload();});
+}
+show(0);
+})();
+</script>
+</body>
+</html>
