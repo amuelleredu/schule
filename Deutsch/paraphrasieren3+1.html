@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erfolgreiches Paraphrasieren bei einer Zusammenfassung: 3+1=4 Tools/Tricks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: ein Bildschirm pro Schritt, Fortschritt oben, Weiter-Button unten (Handy zuerst) */
+  --bg:#f3f5fb; --surface:#ffffff; --ink:#18203d; --muted:#556084; --line:#d6dbee;
+  --accent:#2540c8; --accent-ink:#ffffff;
+  --orig:#ffdca0; --orig-line:#b4781a; --neu:#b9ecd0;
+  --ok:#17794a; --okbg:#e2f5ea; --bad:#a82a22; --badbg:#fbe6e4;
+  --font-d:"Lexend",system-ui,sans-serif; --font-b:"Atkinson Hyperlegible",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111629; --surface:#1b2240; --ink:#eef0fb; --muted:#aab2d3; --line:#323b66;
+    --accent:#8fa2ff; --accent-ink:#0f1530;
+    --orig:#5b4412; --orig-line:#e0a94a; --neu:#145a3a;
+    --ok:#5bd69a; --okbg:#123a29; --bad:#ff9d93; --badbg:#47201d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111629; --surface:#1b2240; --ink:#eef0fb; --muted:#aab2d3; --line:#323b66;
+  --accent:#8fa2ff; --accent-ink:#0f1530;
+  --orig:#5b4412; --orig-line:#e0a94a; --neu:#145a3a;
+  --ok:#5bd69a; --okbg:#123a29; --bad:#ff9d93; --badbg:#47201d;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--font-b);-webkit-text-size-adjust:100%}
+.app{height:100%;display:flex;flex-direction:column;max-width:620px;margin:0 auto}
+header{padding:12px 16px 8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
+.top b{font-family:var(--font-d);font-weight:500;color:var(--ink)}
+.track{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.fill.bonus{background:var(--ok)}
+main{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 20px}
+.screen[hidden]{display:none}
+
+h1,h2{font-family:var(--font-d);line-height:1.2;text-wrap:balance;margin:.4em 0 .35em}
+h1{font-size:34px;font-weight:700}
+h2{font-size:23px;font-weight:700}
+h3{font-family:var(--font-d);font-size:17px;font-weight:700;margin:0 0 .3em}
+p{margin:.4em 0}
+.lead{font-size:20px;color:var(--muted);margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h3{margin-top:0}
+.ticks{list-style:none;padding:0;margin:0}
+.ticks li{position:relative;padding-left:30px;margin:.5em 0}
+.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--ok);color:var(--surface);font-size:14px;line-height:22px;text-align:center;font-weight:700}
+.note{border-left:4px solid var(--accent);padding:2px 0 2px 12px;margin:14px 0}
+
+mark{color:inherit;border-radius:4px;padding:1px 4px}
+mark.o{background:var(--orig);border-bottom:2px dashed var(--orig-line)}
+mark.n{background:var(--neu);border-bottom:2px solid var(--ok);font-weight:700}
+.label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.sent{font-size:19px;line-height:1.7;margin:0 0 6px}
+.legend{font-size:14px;color:var(--muted);margin:8px 0}
+.rules{margin:10px 0 0;padding-left:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding-left:36px;margin:.55em 0}
+.rules li::before{content:counter(r);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--font-d);font-weight:700;font-size:14px;line-height:26px;text-align:center}
+
+.swaps{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}
+.swap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.swap .arr{color:var(--muted)}
+.tip{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:16px}
+.tip.warn{border-style:solid;border-color:var(--orig-line)}
+.cols{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:420px){.cols{grid-template-columns:1fr 1fr}}
+
+.qtext{font-size:18px;margin:.3em 0 .5em}
+.qsent{font-size:19px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.quiz{counter-reset:o}
+.opt{counter-increment:o;display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:56px;padding:12px 14px;margin:0 0 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.opt::before{content:counter(o,upper-alpha);flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);font-family:var(--font-d);font-weight:700;font-size:14px;line-height:24px;text-align:center}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok::before{content:"✓";background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad::before{content:"✗";border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:10px 14px;margin:4px 0 0;font-size:16px}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+
+.det{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.verdicts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.v{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.v.ok{border-color:var(--ok);background:var(--okbg)}
+.v.bad{border-color:var(--bad);background:var(--badbg)}
+.v:disabled{cursor:default}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{margin:.5em 0}
+.pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.pick .sent{font-size:18px;margin:2px 0 8px}
+
+.titlecard{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:58vh;padding:32px 24px;margin-top:8px;border-radius:18px;background:var(--accent);color:var(--accent-ink)}
+.titlecard h2{font-size:32px;margin:0}
+.titlecard p{font-size:20px;margin:0;opacity:.9}
+.tnum{font-family:var(--font-d);font-weight:700;font-size:clamp(38px,12vw,60px);line-height:1.05}
+.merke{display:flex;flex-direction:column;justify-content:center;min-height:50vh;padding:28px 22px;margin-top:8px;border-radius:18px;border:2px solid var(--ok);background:var(--okbg)}
+.merketext{font-size:24px;line-height:1.45;margin:0}
+nav{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+.btn{min-height:52px;border-radius:12px;border:1px solid var(--line);padding:0 18px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn[hidden]{display:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><b>Paraphrasieren mit T1–T3</b><span id="steplabel"></span></div>
+    <div class="track" role="progressbar" aria-label="Fortschritt"><div class="fill" id="bar"></div></div>
+  </header>
+
+  <main id="main">
+
+    <!-- 1 Start -->
+    <section class="screen" id="s1">
+      <h1>Erfolgreiches Paraphrasieren</h1>
+      <p class="lead">bei einer Zusammenfassung: 3+1=4 Tools/Tricks</p>
+      <div class="card">
+        <h3>Das kannst du danach</h3>
+        <ul class="ticks">
+          <li>Ich kann einen Satz mit anderen Wörtern ausdrücken. Die Bedeutung bleibt gleich.</li>
+          <li>Ich erkenne, ob eine Paraphrase gut ist.</li>
+        </ul>
+      </div>
+      <p class="note"><strong>Warum?</strong> In der Schularbeit darfst du nicht aus dem Artikel abschreiben. Du schreibst die Informationen mit eigenen Worten.</p>
+      <p class="note"><strong>Heute:</strong> T1, T2 und T3. Damit baust du einen Satz um. T4 folgt in der nächsten Stunde.</p>
+      <p><strong>So geht’s:</strong> Lies den Bildschirm. Löse die Mini-Aufgaben. Nach jeder richtigen Antwort klickst du auf „Weiter“.</p>
+    </section>
+
+    <!-- 2 Was ist eine Paraphrase -->
+    <section class="screen" id="s2" hidden>
+      <h2>Was ist eine Paraphrase?</h2>
+      <p>Eine Paraphrase sagt <strong>dasselbe mit anderen Worten</strong>.</p>
+      <div class="card">
+        <p class="label">Original</p>
+        <p class="sent"><mark class="o">Viele</mark> <mark class="o">Jugendliche</mark> <mark class="o">verbringen</mark> <mark class="o">täglich</mark> mehrere Stunden <mark class="o">auf Social Media</mark>.</p>
+        <p class="label">Paraphrase</p>
+        <p class="sent"><mark class="n">Zahlreiche</mark> <mark class="n">junge Menschen</mark> <mark class="n">sind</mark> <mark class="n">jeden Tag</mark> mehrere Stunden <mark class="n">in sozialen Netzwerken aktiv</mark>.</p>
+        <p class="legend">Gestrichelt = altes Wort. Grün = neues Wort.</p>
+      </div>
+      <h3>Eine gute Paraphrase …</h3>
+      <ol class="rules">
+        <li>hat <strong>dieselbe Bedeutung</strong>.</li>
+        <li>hat <strong>viele andere Wörter</strong>. Manche Wörter bleiben gleich, zum Beispiel „Stunden“, „und“, „in“.</li>
+        <li>fügt <strong>nichts Neues</strong> hinzu.</li>
+      </ol>
+    </section>
+
+    <section class="screen" data-gate="q0a" hidden>
+      <h2>Mini-Aufgabe (1 von 3)</h2>
+      <p class="qtext">Welche Aussage über eine Paraphrase stimmt?</p>
+      <div class="quiz" data-id="q0a">
+        <button class="opt" type="button" data-fb="Nein. Nur die Reihenfolge ändern ist zu wenig. Die Wörter wären ja noch dieselben.">Eine Paraphrase übernimmt die Sätze des Originals und ändert nur die Reihenfolge.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Gleiche Bedeutung, andere Wörter. Manche Wörter bleiben gleich, aber die meisten sind neu.">Eine Paraphrase hat dieselbe Bedeutung wie das Original, aber andere Wörter.</button>
+        <button class="opt" type="button" data-fb="Nein. Eine Paraphrase fügt nichts Neues hinzu, auch keine eigene Meinung.">Eine Paraphrase gibt das Original wieder und ergänzt die eigene Meinung.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q0b" hidden>
+      <h2>Mini-Aufgabe (2 von 3)</h2>
+      <p class="qtext">Welche Paraphrase fügt etwas <strong>Neues</strong> hinzu?</p>
+      <p class="qsent"><strong>Original:</strong> Viele Jugendliche nutzen Instagram.</p>
+      <div class="quiz" data-id="q0b">
+        <button class="opt" type="button" data-fb="Diese Paraphrase ist in Ordnung: gleiche Bedeutung, andere Wörter.">Zahlreiche Teenager verwenden Instagram.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Der Grund („weil es dort viele Videos gibt“) steht nicht im Original. Das ist eine neue Information.">Viele Jugendliche nutzen Instagram, weil es dort viele Videos gibt.</button>
+        <button class="opt" type="button" data-fb="Diese Paraphrase ist in Ordnung: gleiche Bedeutung, andere Wörter.">Viele junge Menschen sind auf Instagram aktiv.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 3 Aufgabe 1 -->
+    <section class="screen" id="s3" data-gate="q1" hidden>
+      <h2>Mini-Aufgabe (3 von 3)</h2>
+      <p class="qtext">Alle drei Sätze klingen gut. Welche Paraphrase ist die <strong>beste</strong>?</p>
+      <p class="qsent"><strong>Original:</strong> Viele Menschen ziehen wegen der Arbeit in die Stadt.</p>
+      <div class="quiz" data-id="q1">
+        <button class="opt" type="button" data-fb="Zu ähnlich. Nur zwei Wörter sind neu (viele → zahlreiche, der → ihrer). Alles andere ist aus dem Original abgeschrieben.">Zahlreiche Menschen ziehen wegen ihrer Arbeit in die Stadt.</button>
+        <button class="opt" type="button" data-correct data-fb="Am besten. „beruflich“ passt genau zu „Arbeit“, und viele Wörter sind neu: viele → zahlreiche, Menschen → Personen, wegen der Arbeit → aus beruflichen Gründen.">Zahlreiche Personen ziehen aus beruflichen Gründen in die Stadt.</button>
+        <button class="opt" type="button" data-fb="Zu ungenau. „wirtschaftliche Gründe“ ist mehr als „Arbeit“: Dazu gehören zum Beispiel auch Preise, Steuern oder Geld. Die Aussage ist nicht mehr dieselbe.">Zahlreiche Personen ziehen aus wirtschaftlichen Gründen in die Stadt.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== T1 ===== -->
+    <section class="screen" hidden>
+      <div class="titlecard"><span class="tnum">Tool 1 (T1)</span><h2>Synonyme</h2><p>Wörter ersetzen</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T1: Synonyme (Wörter ersetzen)</h2>
+      <p>Du ersetzt ein Wort oder einen Ausdruck durch einen mit <strong>gleicher Bedeutung</strong> (Synonym).</p>
+      <div class="swaps">
+        <div class="swap"><mark class="o">viele</mark> <span class="arr">→</span> <mark class="n">zahlreiche</mark></div>
+        <div class="swap"><mark class="o">Menschen</mark> <span class="arr">→</span> <mark class="n">Personen</mark></div>
+        <div class="swap"><mark class="o">Jugendliche</mark> <span class="arr">→</span> <mark class="n">junge Menschen</mark></div>
+        <div class="swap"><mark class="o">täglich</mark> <span class="arr">→</span> <mark class="n">jeden Tag</mark></div>
+        <div class="swap"><mark class="o">Social Media</mark> <span class="arr">→</span> <mark class="n">soziale Netzwerke</mark></div>
+        <div class="swap"><mark class="o">im Internet</mark> <span class="arr">→</span> <mark class="n">online</mark></div>
+      </div>
+      <div class="card">
+        <h3>So gehst du vor</h3>
+        <ol class="rules">
+          <li>Unterstreiche die wichtigen Wörter: Nomen, Verben, Adjektive.</li>
+          <li>Suche für jedes Wort ein Synonym.</li>
+          <li>Lies den neuen Satz laut. Klingt er richtig?</li>
+        </ol>
+        <p class="label">Original</p>
+        <p class="sent"><mark class="o">Viele</mark> <mark class="o">Jugendliche</mark> sind <mark class="o">täglich</mark> mehrere Stunden <mark class="o">im Internet</mark>.</p>
+        <p class="label">Paraphrase</p>
+        <p class="sent"><mark class="n">Zahlreiche</mark> <mark class="n">junge Menschen</mark> sind <mark class="n">jeden Tag</mark> mehrere Stunden <mark class="n">online</mark>.</p>
+      </div>
+      <p class="tip warn"><strong>Achtung:</strong> Nicht jedes ähnliche Wort passt. Jugendliche ≠ Kinder.</p>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T1: Beispiele (1 von 2)</h2>
+      <div class="card">
+        <h3>Nützliche Wörter für Zusammenfassungen</h3>
+        <div class="swaps">
+          <div class="swap"><mark class="o">wichtig</mark> <span class="arr">→</span> <mark class="n">bedeutend</mark></div>
+          <div class="swap"><mark class="o">oft</mark> <span class="arr">→</span> <mark class="n">häufig</mark></div>
+          <div class="swap"><mark class="o">Problem</mark> <span class="arr">→</span> <mark class="n">Schwierigkeit</mark></div>
+          <div class="swap"><mark class="o">zeigen</mark> <span class="arr">→</span> <mark class="n">verdeutlichen</mark></div>
+          <div class="swap"><mark class="o">kritisieren</mark> <span class="arr">→</span> <mark class="n">bemängeln</mark></div>
+          <div class="swap"><mark class="o">fordern</mark> <span class="arr">→</span> <mark class="n">verlangen</mark></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T1: Beispiele (2 von 2)</h2>
+      <div class="card">
+        <p class="sent">Das Leben in der Stadt ist <mark class="o">teuer</mark>.</p>
+        <p class="sent">→ Das <mark class="n">Stadtleben</mark> ist <mark class="n">kostspielig</mark>.</p>
+      </div>
+      <div class="card">
+        <p class="sent"><mark class="o">Viele</mark> <mark class="o">Jugendliche</mark> <mark class="o">posten</mark> <mark class="o">private Fotos</mark>.</p>
+        <p class="sent">→ <mark class="n">Zahlreiche</mark> <mark class="n">Teenager</mark> <mark class="n">veröffentlichen</mark> <mark class="n">persönliche Bilder</mark>.</p>
+      </div>
+      <div class="card">
+        <p class="sent">Die Studie <mark class="o">zeigt</mark> ein <mark class="o">großes</mark> <mark class="o">Problem</mark>.</p>
+        <p class="sent">→ Die Studie <mark class="n">verdeutlicht</mark> eine <mark class="n">erhebliche</mark> <mark class="n">Schwierigkeit</mark>.</p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q2a" hidden>
+      <h2>Mini-Aufgabe T1 (1 von 3)</h2>
+      <p class="qtext">Welches Verb kann „kritisieren“ ersetzen?</p>
+      <p class="qsent">Viele Eltern kritisieren die lange Bildschirmzeit ihrer Kinder.</p>
+      <div class="quiz" data-id="q2a">
+        <button class="opt" type="button" data-fb="„bemerken“ heißt: etwas wahrnehmen oder kurz sagen. Darin steckt keine Kritik.">bemerken</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. „bemängeln“ heißt: sagen, dass etwas schlecht ist (ein Mangel). Gutes Wort für Zusammenfassungen.">bemängeln</button>
+        <button class="opt" type="button" data-fb="„erwähnen“ heißt: etwas kurz nennen. Ob man es gut oder schlecht findet, sagt das Wort nicht.">erwähnen</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q2" hidden>
+      <h2>Mini-Aufgabe T1 (2 von 3)</h2>
+      <p class="qtext">Welcher Ausdruck ersetzt „täglich“ am <strong>genauesten</strong>?</p>
+      <p class="qsent">Viele Jugendliche chatten täglich mit ihren Freunden.</p>
+      <div class="quiz" data-id="q2">
+        <button class="opt" type="button" data-fb="Ungenau. „regelmäßig“ kann auch jede Woche oder jeden Monat heißen. „täglich“ heißt: jeden Tag.">regelmäßig</button>
+        <button class="opt" type="button" data-fb="Ungenau. „häufig“ heißt oft, aber nicht unbedingt jeden Tag.">häufig</button>
+        <button class="opt" type="button" data-correct data-fb="Am genauesten. „jeden Tag“ bedeutet dasselbe wie „täglich“.">jeden Tag</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q2b" hidden>
+      <h2>Mini-Aufgabe T1 (3 von 3)</h2>
+      <p class="qtext">Welches Verb kann „fordern“ ersetzen?</p>
+      <p class="qsent">Viele Eltern fordern strengere Regeln für soziale Medien.</p>
+      <div class="quiz" data-id="q2b">
+        <button class="opt" type="button" data-fb="Vorsicht, ähnliches Wort! „fördern“ heißt: unterstützen, stärker machen. Es hat eine ganz andere Bedeutung.">fördern</button>
+        <button class="opt" type="button" data-fb="„erfordern“ heißt: notwendig machen. Beispiel: Die Arbeit erfordert Geduld. Menschen „fordern“, Dinge „erfordern“.">erfordern</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. „verlangen“ = fordern. Achtung bei ähnlichen Wörtern: fördern = unterstützen, erfordern = notwendig machen.">verlangen</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <div class="merke"><p class="label">Merke</p><p class="merketext"><strong>T1</strong> = Wir paraphrasieren, indem wir <strong>Synonyme</strong> verwenden.</p></div>
+    </section>
+
+    <!-- ===== T2 ===== -->
+    <section class="screen" hidden>
+      <div class="titlecard"><span class="tnum">Tool 2 (T2)</span><h2>Wortart wechseln</h2><p>z. B. Verb oder Adjektiv → Nomen</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T2: Wortart wechseln</h2>
+      <p>Aus einem Verb oder Adjektiv wird ein <strong>Nomen</strong> (oder umgekehrt, je nach Originalsatz).</p>
+      <div class="cols">
+        <div class="card">
+          <h3>Verb → Nomen</h3>
+          <p><mark class="o">nutzen</mark> → <mark class="n">die Nutzung</mark></p>
+          <p><mark class="o">sich informieren</mark> → <mark class="n">die Information</mark></p>
+          <p><mark class="o">verändern</mark> → <mark class="n">die Veränderung</mark></p>
+        </div>
+        <div class="card">
+          <h3>Adjektiv → Nomen</h3>
+          <p><mark class="o">abhängig</mark> → <mark class="n">die Abhängigkeit</mark></p>
+          <p><mark class="o">süchtig</mark> → <mark class="n">die Sucht</mark></p>
+          <p><mark class="o">gefährlich</mark> → <mark class="n">die Gefahr</mark></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>So gehst du vor</h3>
+        <ol class="rules">
+          <li>Finde ein Verb, Adjektiv oder Nomen im Satz.</li>
+          <li>Bilde das passende Wort einer anderen Wortart. Typische Nomen-Endungen: <strong>-ung, -heit, -keit</strong>.</li>
+          <li>Baue den Satz neu. Oft hilft ein neues Verb: <strong>es gibt</strong>, <strong>führt zu</strong>, <strong>besteht</strong>.</li>
+        </ol>
+        <p class="label">Original</p>
+        <p class="sent">Die Preise in der Stadt <mark class="o">steigen</mark> stark.</p>
+        <p class="label">Paraphrase</p>
+        <p class="sent">In der Stadt gibt es einen starken <mark class="n">Anstieg</mark> der Preise.</p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T2: Beispiele (1 von 3)</h2>
+      <div class="card">
+        <p class="sent">Viele Jugendliche <mark class="o">nutzen</mark> soziale Netzwerke täglich.</p>
+        <p class="sent">→ Bei vielen Teenagern gehört die tägliche <mark class="n">Nutzung</mark> von sozialen Netzwerken zum Alltag.</p>
+      </div>
+      <div class="card">
+        <p class="sent">Viele ältere Menschen sind <mark class="o">einsam</mark>.</p>
+        <p class="sent">→ <mark class="n">Einsamkeit</mark> betrifft viele ältere Menschen.</p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T2: Beispiele (2 von 3)</h2>
+      <div class="card">
+        <p class="sent">Die Stadt will den Autoverkehr <mark class="o">reduzieren</mark>.</p>
+        <p class="sent">→ Die Stadt plant eine <mark class="n">Reduktion</mark> des Autoverkehrs.</p>
+      </div>
+      <div class="card">
+        <p class="sent">Viele Teenager sind beim Posten <mark class="o">unsicher</mark>.</p>
+        <p class="sent">→ Beim Posten zeigt sich bei vielen Teenagern <mark class="n">Unsicherheit</mark>.</p>
+      </div>
+      <p class="tip"><strong>Tipp:</strong> „die Nutzung <em>von</em> sozialen Netzwerken“ ist einfacher als „die Nutzung sozialer Netzwerke“.</p>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T2: Beispiele (3 von 3)</h2>
+      <p>Es geht auch <strong>umgekehrt</strong>: Aus einem Nomen wird ein Verb oder Adjektiv.</p>
+      <div class="card">
+        <h3>Nomen → Verb</h3>
+        <p class="sent">Die <mark class="o">Nutzung</mark> von Handys ist im Unterricht verboten.</p>
+        <p class="sent">→ Im Unterricht dürfen Schüler:innen ihr Handy nicht <mark class="n">nutzen</mark>.</p>
+      </div>
+      <div class="card">
+        <h3>Nomen → Adjektiv</h3>
+        <p class="sent">Die <mark class="o">Einsamkeit</mark> älterer Menschen nimmt zu.</p>
+        <p class="sent">→ Immer mehr ältere Menschen sind <mark class="n">einsam</mark>.</p>
+      </div>
+      <p class="tip"><strong>Tipp:</strong> Schau dir den Originalsatz an. Steht dort ein Nomen, mach ein Verb oder Adjektiv daraus. Steht dort ein Verb oder Adjektiv, mach ein Nomen daraus.</p>
+    </section>
+
+    <section class="screen" data-gate="q3a" hidden>
+      <h2>Mini-Aufgabe T2 (1 von 3)</h2>
+      <p class="qtext">Welches Nomen passt zum Verb „steigen“ in diesem Satz?</p>
+      <p class="qsent">Die Mieten in Wien steigen. → Es gibt einen ________ der Mieten.</p>
+      <div class="quiz" data-id="q3a">
+        <button class="opt" type="button" data-fb="„die Steigung“ beschreibt, wie steil etwas ist, zum Beispiel eine Straße. Für Preise passt das Wort nicht.">die Steigung</button>
+        <button class="opt" type="button" data-fb="„der Aufstieg“ heißt: nach oben kommen, zum Beispiel im Beruf oder auf einen Berg. Für Preise passt das Wort nicht.">der Aufstieg</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Preise, Mieten und Zahlen haben einen „Anstieg“. Gegenteil: der Rückgang.">der Anstieg</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q3" hidden>
+      <h2>Mini-Aufgabe T2 (2 von 3)</h2>
+      <p class="qtext">Welcher Satz benutzt T2 (Wortart wechseln)?</p>
+      <p class="qsent"><strong>Original:</strong> Viele Jugendliche sind abhängig von ihrem Handy.</p>
+      <div class="quiz" data-id="q3">
+        <button class="opt" type="button" data-correct data-fb="Richtig. Aus dem Adjektiv „abhängig“ wird das Nomen „die Abhängigkeit“.">Bei vielen Teenagern besteht eine Abhängigkeit vom Handy.</button>
+        <button class="opt" type="button" data-fb="Das ist T1: Wörter getauscht (viele → zahlreiche, abhängig → süchtig). Die Wortart bleibt gleich: „süchtig“ ist weiter ein Adjektiv.">Zahlreiche junge Menschen sind süchtig nach ihrem Smartphone.</button>
+        <button class="opt" type="button" data-fb="Das ist T3: Nur der Satzbau ist anders. „abhängig“ bleibt ein Adjektiv.">Von ihrem Handy sind viele Jugendliche abhängig.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q3b" hidden>
+      <h2>Mini-Aufgabe T2 (3 von 3)</h2>
+      <p class="qtext">Welches Nomen passt zum Verb „entscheiden“?</p>
+      <p class="qsent">Die Stadt entscheidet über neue Radwege. → Die Stadt trifft eine ________ über neue Radwege.</p>
+      <div class="quiz" data-id="q3b">
+        <button class="opt" type="button" data-correct data-fb="Richtig. entscheiden → die Entscheidung. Man „trifft“ eine Entscheidung.">Entscheidung</button>
+        <button class="opt" type="button" data-fb="„die Scheidung“ ist das Ende einer Ehe. Das Wort klingt ähnlich, bedeutet aber etwas ganz anderes.">Scheidung</button>
+        <button class="opt" type="button" data-fb="„der Bescheid“ ist eine Antwort oder Mitteilung, oft von einem Amt. Er passt nicht in diesen Satz.">Bescheid</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <div class="merke"><p class="label">Merke</p><p class="merketext"><strong>T2</strong> = Wir paraphrasieren, indem wir die <strong>Wortart wechseln</strong>.</p></div>
+    </section>
+
+    <!-- ===== T3 ===== -->
+    <section class="screen" hidden>
+      <div class="titlecard"><span class="tnum">Tool 3 (T3)</span><h2>Satzbau ändern</h2><p>Den Satz anders aufbauen</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T3: Satzbau ändern</h2>
+      <p>Du baust den Satz <strong>wirklich um</strong>, nicht nur vertauschen. Die Bedeutung bleibt gleich.</p>
+      <div class="card">
+        <h3>Anderer Satzanfang</h3>
+        <p class="sent">Viele Teenager schlafen schlecht, <mark class="o">weil sie abends am Handy sind</mark>.</p>
+        <p class="sent">→ <mark class="n">Weil sie abends am Handy sind,</mark> schlafen viele Teenager schlecht.</p>
+        <p class="tip warn"><strong>Achtung:</strong> Hier sind alle Wörter noch gleich. Nur die Reihenfolge ändern ist zu wenig! Kombiniere T3 immer mit T1 (siehe Beispiele).</p>
+      </div>
+      <div class="card">
+        <h3>Anderes Subjekt</h3>
+        <p class="sent"><mark class="o">Viele Wiener:innen</mark> fahren täglich mit der U-Bahn.</p>
+        <p class="sent">→ <mark class="n">Die U-Bahn</mark> ist für viele Wiener:innen das tägliche Verkehrsmittel.</p>
+      </div>
+      <div class="card">
+        <h3>Nebensatz → Ausdruck mit Nomen</h3>
+        <p class="sent">Viele bleiben zu Hause, <mark class="o">weil das Wetter schlecht ist</mark>.</p>
+        <p class="sent">→ <mark class="n">Wegen des schlechten Wetters</mark> bleiben viele zu Hause.</p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T3: Beispiele (1 von 2)</h2>
+      <div class="card">
+        <h3>T1 + T3</h3>
+        <p class="sent"><mark class="o">Viele Jugendliche</mark> <mark class="o">lesen</mark> keine Zeitung mehr, weil sie Nachrichten <mark class="o">online</mark> finden.</p>
+        <p class="sent">→ Weil sie Nachrichten <mark class="n">im Internet</mark> finden, <mark class="n">greifen</mark> <mark class="n">zahlreiche Teenager</mark> nicht mehr <mark class="n">zur Zeitung</mark>.</p>
+        <p class="legend">Satzanfang geändert (T3) und Wörter ersetzt (T1).</p>
+      </div>
+      <div class="card">
+        <h3>obwohl → trotz</h3>
+        <p class="sent"><mark class="o">Obwohl soziale Medien Risiken haben</mark>, nutzen sie fast alle.</p>
+        <p class="sent">→ <mark class="n">Trotz der Risiken</mark> verwenden beinahe alle soziale Netzwerke.</p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>T3: Beispiele (2 von 2)</h2>
+      <div class="card">
+        <h3>wenn → bei</h3>
+        <p class="sent"><mark class="o">Wenn es viel Verkehr gibt</mark>, ist die Luft in der Stadt schlecht.</p>
+        <p class="sent">→ <mark class="n">Bei starkem Verkehr</mark> ist die Luftqualität in der Stadt schlecht.</p>
+      </div>
+      <div class="card">
+        <h3>T2 + T3</h3>
+        <p class="sent">Weil der Verkehr <mark class="o">zunimmt</mark>, ist die Luft schlecht.</p>
+        <p class="sent">→ Die <mark class="n">Zunahme</mark> des Verkehrs führt zu schlechter Luft.</p>
+        <p class="legend">Verb → Nomen (T2), und aus zwei Satzteilen wird ein Satz mit neuem Subjekt (T3).</p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q4a" hidden>
+      <h2>Mini-Aufgabe T3 (1 von 3)</h2>
+      <p class="qtext">Welcher Satz hat <strong>dieselbe Bedeutung</strong>?</p>
+      <p class="qsent"><strong>Original:</strong> Obwohl es regnet, fahren viele Wiener:innen mit dem Rad.</p>
+      <div class="quiz" data-id="q4a">
+        <button class="opt" type="button" data-fb="„wegen“ nennt einen Grund (= weil). Dann würden die Menschen Rad fahren, weil es regnet. Die Bedeutung ist anders.">Wegen des Regens fahren viele Wiener:innen mit dem Rad.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. „trotz“ = obwohl. Achte auf das Komma: Nach „Trotz des Regens“ steht keins, weil es kein Nebensatz mehr ist. Merke: obwohl → trotz, weil → wegen, wenn → bei.">Trotz des Regens fahren viele Wiener:innen mit dem Rad.</button>
+        <button class="opt" type="button" data-fb="„während“ sagt nur, wann etwas passiert. Der Gegensatz (obwohl) geht verloren.">Während des Regens fahren viele Wiener:innen mit dem Rad.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q4" hidden>
+      <h2>Mini-Aufgabe T3 (2 von 3)</h2>
+      <p class="qtext">Alle drei Sätze ändern den Satzbau. Welche Paraphrase ist die <strong>beste</strong>?</p>
+      <p class="qsent"><strong>Original:</strong> Viele junge Menschen ziehen nach Wien, weil sie dort studieren wollen.</p>
+      <div class="quiz" data-id="q4">
+        <button class="opt" type="button" data-fb="Zu ähnlich. Nur die Reihenfolge ist anders, alle Wörter sind aus dem Original. T3 allein reicht nicht.">Weil sie dort studieren wollen, ziehen viele junge Menschen nach Wien.</button>
+        <button class="opt" type="button" data-fb="Hier steht etwas Neues: Vom „guten Studienangebot“ steht im Original nichts. Die Aussage hat sich verändert.">Wegen des guten Studienangebots ziehen viele junge Menschen nach Wien.</button>
+        <button class="opt" type="button" data-correct data-fb="Am besten. Neues Subjekt (das Studium), andere Wörter (zahlreiche, junge Leute) und dieselbe Bedeutung. Hier arbeiten T1, T2 und T3 zusammen.">Das Studium ist für zahlreiche junge Leute ein Grund, nach Wien zu ziehen.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="q4b" hidden>
+      <h2>Mini-Aufgabe T3 (3 von 3)</h2>
+      <p class="qtext">Welcher Satz hat ein <strong>anderes Subjekt</strong> und dieselbe Bedeutung?</p>
+      <p class="qsent"><strong>Original:</strong> Viele Jugendliche nutzen TikTok, um sich zu informieren.</p>
+      <div class="quiz" data-id="q4b">
+        <button class="opt" type="button" data-fb="Hier ist nur die Reihenfolge anders. Das Subjekt ist weiterhin „viele Jugendliche“.">Um sich zu informieren, nutzen viele Jugendliche TikTok.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Neues Subjekt (TikTok), neue Wörter (dient als, Informationsquelle) und dieselbe Bedeutung.">TikTok dient vielen Jugendlichen als Informationsquelle.</button>
+        <button class="opt" type="button" data-fb="Neues Subjekt, aber die Bedeutung ist anders: „alle“ statt „viele“.">TikTok informiert alle Jugendlichen.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <div class="merke"><p class="label">Merke</p><p class="merketext"><strong>T3</strong> = Wir paraphrasieren, indem wir den <strong>Satzbau ändern</strong>.</p></div>
+    </section>
+
+    <!-- 10 Merkkarte -->
+    <section class="screen" id="s8" data-next="Zu den Bonusaufgaben" hidden>
+      <h2>Merkkarte</h2>
+      <div class="card">
+        <h3>3+1 Tools</h3>
+        <p><strong>T1 Synonyme:</strong> <mark class="o">Jugendliche</mark> → <mark class="n">junge Menschen</mark></p>
+        <p><strong>T2 Wortart wechseln:</strong> <mark class="o">nutzen</mark> → <mark class="n">die Nutzung</mark> (oder umgekehrt)</p>
+        <p><strong>T3 Satzbau ändern:</strong> <mark class="o">weil das Wetter schlecht ist</mark> → <mark class="n">wegen des schlechten Wetters</mark></p>
+        <p class="legend">T4 lernst du in der nächsten Stunde: mehrere Sätze zu einem verdichten.</p>
+      </div>
+      <div class="card">
+        <h3>Vier Fragen an deine Paraphrase</h3>
+        <ol class="rules">
+          <li>Ist die Bedeutung gleich?</li>
+          <li>Sind viele Wörter anders (nicht nur 1 bis 2)?</li>
+          <li>Fügt sie nichts Neues hinzu?</li>
+          <li>Stimmt die Grammatik des Satzes?</li>
+        </ol>
+      </div>
+      <p class="note"><strong>Fertig.</strong> Warte, bis alle so weit sind. Dann wenden wir die Tools gemeinsam an. Du hast noch Zeit? Dann klicke auf „Zu den Bonusaufgaben“. Sie sind freiwillig.</p>
+    </section>
+
+    <!-- 9 Bonus 1 -->
+    <section class="screen" id="s9" data-bonus hidden>
+      <h2>Bonus 1: Paraphrasen beurteilen</h2>
+      <p>Drei Schüler:innen haben diesen Satz paraphrasiert. Was ist das Urteil?</p>
+      <p class="qsent"><strong>Original:</strong> Viele Jugendliche vergleichen sich in sozialen Netzwerken mit anderen.</p>
+
+      <div class="det" data-answer="nah" data-fb="Zu nah am Original. Nur „Netzwerken“ → „Medien“ ist neu. Alles andere ist gleich.">
+        <p class="sent">Viele Jugendliche vergleichen sich in sozialen Medien mit anderen.</p>
+        <div class="verdicts">
+          <button class="v" type="button" data-v="gut">Gut</button>
+          <button class="v" type="button" data-v="nah">Zu nah am Original</button>
+          <button class="v" type="button" data-v="bed">Bedeutung verändert</button>
+        </div>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="det" data-answer="bed" data-fb="Die Bedeutung ist verändert. „ständig“ und „fühlen sich schlecht“ stehen nicht im Original. Das sind neue Informationen.">
+        <p class="sent">Zahlreiche junge Menschen messen sich in sozialen Netzwerken ständig an anderen und fühlen sich schlecht.</p>
+        <div class="verdicts">
+          <button class="v" type="button" data-v="gut">Gut</button>
+          <button class="v" type="button" data-v="nah">Zu nah am Original</button>
+          <button class="v" type="button" data-v="bed">Bedeutung verändert</button>
+        </div>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="det" data-answer="gut" data-fb="Gut! T2: Aus dem Verb „sich vergleichen“ wird das Nomen „der Vergleich“. Die Bedeutung bleibt gleich, und die Wörter sind anders.">
+        <p class="sent">Bei vielen Teenagern kommt es in sozialen Netzwerken zum Vergleich mit anderen.</p>
+        <div class="verdicts">
+          <button class="v" type="button" data-v="gut">Gut</button>
+          <button class="v" type="button" data-v="nah">Zu nah am Original</button>
+          <button class="v" type="button" data-v="bed">Bedeutung verändert</button>
+        </div>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-bonus hidden>
+      <h2>Bonus 2: Paraphrasen beurteilen</h2>
+      <p>Drei weitere Paraphrasen. Was ist das Urteil?</p>
+      <p class="qsent"><strong>Original:</strong> In Wien gibt es im Sommer viele kostenlose Kulturangebote.</p>
+      <div class="det" data-answer="bed" data-fb="Hier steht etwas Neues: „die besten … Europas“ steht nicht im Original.">
+        <p class="sent">Im Sommer bietet Wien die besten kostenlosen Kulturangebote Europas.</p>
+        <div class="verdicts"><button class="v" type="button" data-v="gut">Gut</button><button class="v" type="button" data-v="nah">Zu nah am Original</button><button class="v" type="button" data-v="bed">Bedeutung verändert</button></div>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+      <div class="det" data-answer="gut" data-fb="Gut! T1 (zahlreiche, Kulturveranstaltungen, nichts kosten) und T3 (neues Subjekt: Wien). Die Bedeutung bleibt gleich.">
+        <p class="sent">Im Sommer bietet Wien zahlreiche Kulturveranstaltungen, die nichts kosten.</p>
+        <div class="verdicts"><button class="v" type="button" data-v="gut">Gut</button><button class="v" type="button" data-v="nah">Zu nah am Original</button><button class="v" type="button" data-v="bed">Bedeutung verändert</button></div>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+      <div class="det" data-answer="nah" data-fb="Zu nah am Original. Nur „viele“ → „zahlreiche“ ist neu.">
+        <p class="sent">In Wien gibt es im Sommer zahlreiche kostenlose Kulturangebote.</p>
+        <div class="verdicts"><button class="v" type="button" data-v="gut">Gut</button><button class="v" type="button" data-v="nah">Zu nah am Original</button><button class="v" type="button" data-v="bed">Bedeutung verändert</button></div>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="qb3" data-bonus hidden>
+      <h2>Bonus 3: Welche Tools?</h2>
+      <p class="qtext">Welche Tools wurden hier verwendet?</p>
+      <p class="legend">T1 = Synonyme · T2 = geänderte Wortart · T3 = geänderter Satzbau</p>
+      <p class="qsent"><strong>Original:</strong> Viele Menschen ziehen an den Stadtrand, weil die Mieten im Zentrum hoch sind.<br><strong>Paraphrase:</strong> Wegen der hohen Mieten im Zentrum übersiedeln zahlreiche Menschen an den Stadtrand.</p>
+      <div class="quiz" data-id="qb3">
+        <button class="opt" type="button" data-fb="Nicht ganz. „hoch“ bleibt ein Adjektiv („hohen“). Die Wortart ändert sich nicht.">T1 (Synonyme) und T2 (geänderte Wortart)</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. T1: ziehen → übersiedeln, viele → zahlreiche. T3: weil-Satz → „wegen der hohen Mieten“ am Satzanfang.">T1 (Synonyme) und T3 (geänderter Satzbau)</button>
+        <button class="opt" type="button" data-fb="Auch T1 steckt drin: ziehen → übersiedeln, viele → zahlreiche.">nur T3 (geänderter Satzbau)</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="qb4" data-bonus hidden>
+      <h2>Bonus 4: Wörter für die Zusammenfassung</h2>
+      <p class="qtext">Welches Verb ersetzt „zeigt“?</p>
+      <p class="qsent">Die Studie zeigt, dass viele Jugendliche zu wenig schlafen.</p>
+      <div class="quiz" data-id="qb4">
+        <button class="opt" type="button" data-fb="„verdächtigen“ heißt: glauben, dass jemand etwas Böses getan hat. Ganz andere Bedeutung.">verdächtigt</button>
+        <button class="opt" type="button" data-fb="„verdunkeln“ heißt: dunkel machen. Klingt ähnlich, passt aber nicht.">verdunkelt</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. „verdeutlichen“ = deutlich zeigen. Weitere Wörter für Zusammenfassungen: belegen, darlegen, aufzeigen.">verdeutlicht</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 10 Bonus 2 -->
+    <section class="screen" id="s10" data-bonus data-next="Zum Anfang" hidden>
+      <h2>Bonus 5: Schreibe selbst</h2>
+      <ol class="rules">
+        <li>Wähle <strong>einen</strong> Satz.</li>
+        <li>Schreibe in dein Heft <strong>zwei verschiedene Paraphrasen</strong>. Die erste mit T1 und T2, die zweite mit T1 und T3.</li>
+        <li>Prüfe mit den <strong>vier Fragen</strong> von der Merkkarte.</li>
+      </ol>
+
+      <div class="pick">
+        <p class="label">Satz A</p>
+        <p class="sent">Viele Jugendliche informieren sich heute vor allem im Internet über aktuelle Ereignisse.</p>
+        <details><summary>Beispiele ansehen (erst nach deiner Lösung)</summary>
+          <p><strong>1:</strong> Zahlreiche junge Menschen holen sich heute hauptsächlich online Informationen über aktuelle Ereignisse.</p>
+          <p><strong>2:</strong> Das Informieren über aktuelle Ereignisse erfolgt bei vielen Teenagern heute hauptsächlich online.</p>
+        </details>
+      </div>
+      <div class="pick">
+        <p class="label">Satz B</p>
+        <p class="sent">Das Leben in der Stadt bietet viele Möglichkeiten für Freizeit und Kultur.</p>
+        <details><summary>Beispiele ansehen (erst nach deiner Lösung)</summary>
+          <p><strong>1:</strong> Das Stadtleben stellt zahlreiche Angebote für Freizeit und Kultur zur Verfügung.</p>
+          <p><strong>2:</strong> In der Stadt kann man seine Freizeit vielfältig gestalten und Kultur erleben.</p>
+        </details>
+      </div>
+      <div class="pick">
+        <p class="label">Satz C</p>
+        <p class="sent">Manche Jugendliche verbringen so viel Zeit online, dass sie zu wenig schlafen.</p>
+        <details><summary>Beispiele ansehen (erst nach deiner Lösung)</summary>
+          <p><strong>1:</strong> Manche Teenager sind so lange im Internet, dass sie unter Schlafmangel leiden.</p>
+          <p><strong>2:</strong> Bei manchen Teenagern führt die lange Online-Zeit zu Schlafmangel.</p>
+        </details>
+      </div>
+      <p class="note">Es gibt viele richtige Lösungen. Deine Paraphrase kann anders sein als die Beispiele.</p>
+    </section>
+
+  </main>
+
+  <nav>
+    <button class="btn" id="back" type="button">Zurück</button>
+    <button class="btn primary" id="next" type="button">Weiter</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+  var main = document.getElementById('main');
+  var bar = document.getElementById('bar');
+  var label = document.getElementById('steplabel');
+  var next = document.getElementById('next');
+  var back = document.getElementById('back');
+  var MAIN_COUNT = screens.filter(function(s){ return !s.hasAttribute('data-bonus'); }).length;
+  var BONUS_COUNT = screens.length - MAIN_COUNT;
+  var solved = {};
+  var i = 0;
+
+  function show(n){
+    i = n;
+    screens.forEach(function(s, k){ s.hidden = (k !== n); });
+    var s = screens[n];
+    main.scrollTop = 0;
+    if (n < MAIN_COUNT){
+      label.textContent = 'Schritt ' + (n + 1) + ' von ' + MAIN_COUNT;
+      bar.style.width = ((n + 1) / MAIN_COUNT * 100) + '%';
+      bar.classList.remove('bonus');
+    } else {
+      label.textContent = 'Bonus ' + (n - MAIN_COUNT + 1) + ' von ' + BONUS_COUNT;
+      bar.style.width = '100%';
+      bar.classList.add('bonus');
+    }
+    back.hidden = (n === 0);
+    next.textContent = s.getAttribute('data-next') || 'Weiter';
+    var gate = s.getAttribute('data-gate');
+    next.disabled = !!(gate && !solved[gate]);
+  }
+
+  next.addEventListener('click', function(){
+    if (next.disabled) return;
+    if (i === screens.length - 1) { show(0); } else { show(i + 1); }
+  });
+  back.addEventListener('click', function(){ if (i > 0) show(i - 1); });
+
+  // Mini-Aufgaben: erst bei richtiger Antwort geht es weiter
+  Array.prototype.forEach.call(document.querySelectorAll('.quiz'), function(q){
+    var id = q.getAttribute('data-id');
+    var fb = q.querySelector('.fb');
+    var opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    opts.forEach(function(o){
+      o.addEventListener('click', function(){
+        if (solved[id]) return;
+        var right = o.hasAttribute('data-correct');
+        fb.textContent = o.getAttribute('data-fb');
+        fb.className = 'fb ' + (right ? 'ok' : 'bad');
+        o.classList.add(right ? 'ok' : 'bad');
+        if (right){
+          solved[id] = true;
+          opts.forEach(function(x){ x.disabled = true; });
+          next.disabled = false;
+        } else {
+          o.disabled = true;
+        }
+      });
+    });
+  });
+
+  // Bonus 1: Urteil pro Satz
+  Array.prototype.forEach.call(document.querySelectorAll('.det'), function(d){
+    var answer = d.getAttribute('data-answer');
+    var fb = d.querySelector('.fb');
+    var btns = Array.prototype.slice.call(d.querySelectorAll('.v'));
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        var right = b.getAttribute('data-v') === answer;
+        if (right){
+          b.classList.add('ok');
+          fb.textContent = d.getAttribute('data-fb');
+          fb.className = 'fb ok';
+          btns.forEach(function(x){ x.disabled = true; });
+        } else {
+          b.classList.add('bad');
+          b.disabled = true;
+          fb.textContent = 'Noch nicht. Lies das Original und den Satz noch einmal genau.';
+          fb.className = 'fb bad';
+        }
+      });
+    });
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
