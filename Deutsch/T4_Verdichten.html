@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool 4: VIER – Verdichten bei einer Zusammenfassung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, ernsthaft (9. Schulstufe), wie die Seite T1–T3
+   IDEA: Lernkarten zum Weiterklicken; ein Bildschirm pro Schritt
+   PICTURE: markierter Zeitungsabsatz mit ✓ ? ✗ am Rand
+   COLOUR/TYPE: gleiche Tokens und Schriften wie T1–T3 (Wiedererkennung)
+   LAYOUT: Handy zuerst, Fortschritt oben, Weiter unten */
+:root{
+  --bg:#f3f5fb; --surface:#ffffff; --ink:#18203d; --muted:#556084; --line:#d6dbee;
+  --accent:#2540c8; --accent-ink:#ffffff;
+  --orig:#ffdca0; --orig-line:#b4781a; --neu:#b9ecd0;
+  --ok:#17794a; --okbg:#e2f5ea; --bad:#a82a22; --badbg:#fbe6e4; --may:#8a5a00; --maybg:#fff1cc;
+  --font-d:"Lexend",system-ui,sans-serif; --font-b:"Atkinson Hyperlegible",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111629; --surface:#1b2240; --ink:#eef0fb; --muted:#aab2d3; --line:#323b66;
+    --accent:#8fa2ff; --accent-ink:#0f1530;
+    --orig:#5b4412; --orig-line:#e0a94a; --neu:#145a3a;
+    --ok:#5bd69a; --okbg:#123a29; --bad:#ff9d93; --badbg:#47201d; --may:#f3c25a; --maybg:#3d2f0e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111629; --surface:#1b2240; --ink:#eef0fb; --muted:#aab2d3; --line:#323b66;
+  --accent:#8fa2ff; --accent-ink:#0f1530;
+  --orig:#5b4412; --orig-line:#e0a94a; --neu:#145a3a;
+  --ok:#5bd69a; --okbg:#123a29; --bad:#ff9d93; --badbg:#47201d; --may:#f3c25a; --maybg:#3d2f0e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--font-b);-webkit-text-size-adjust:100%}
+.app{height:100%;display:flex;flex-direction:column;max-width:620px;margin:0 auto}
+header{padding:12px 16px 8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
+.top b{font-family:var(--font-d);font-weight:500;color:var(--ink)}
+.track{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.fill.bonus{background:var(--ok)}
+main{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 20px}
+.screen[hidden]{display:none}
+h1,h2{font-family:var(--font-d);line-height:1.2;text-wrap:balance;margin:.4em 0 .35em}
+h1{font-size:34px;font-weight:700}
+h2{font-size:23px;font-weight:700}
+h3{font-family:var(--font-d);font-size:17px;font-weight:700;margin:0 0 .3em}
+p{margin:.4em 0}
+a{color:var(--accent)}
+.lead{font-size:20px;color:var(--muted);margin:0 0 14px}
+.small{font-size:14px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.ticks{list-style:none;padding:0;margin:0}
+.ticks li{position:relative;padding-left:30px;margin:.5em 0}
+.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--ok);color:var(--surface);font-size:14px;line-height:22px;text-align:center;font-weight:700}
+.note{border-left:4px solid var(--accent);padding:2px 0 2px 12px;margin:14px 0}
+mark{color:inherit;border-radius:4px;padding:1px 4px}
+mark.o{background:var(--orig);border-bottom:2px dashed var(--orig-line)}
+mark.n{background:var(--neu);border-bottom:2px solid var(--ok);font-weight:700}
+.label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.sent{font-size:19px;line-height:1.7;margin:0 0 6px}
+.rules{margin:10px 0 0;padding-left:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding-left:36px;margin:.55em 0}
+.rules li::before{content:counter(r);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--font-d);font-weight:700;font-size:14px;line-height:26px;text-align:center}
+.tip{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:16px}
+.tip.warn{border-style:solid;border-color:var(--orig-line)}
+.qtext{font-size:18px;margin:.3em 0 .5em}
+.qsent{font-size:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;line-height:1.6}
+.quiz{counter-reset:o}
+.opt{counter-increment:o;display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:56px;padding:12px 14px;margin:0 0 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.opt::before{content:counter(o,upper-alpha);flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);font-family:var(--font-d);font-weight:700;font-size:14px;line-height:24px;text-align:center}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok::before{content:"✓";background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad::before{content:"✗";border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:10px 14px;margin:4px 0 0;font-size:16px}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.titlecard{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:58vh;padding:32px 24px;margin-top:8px;border-radius:18px;background:var(--accent);color:var(--accent-ink)}
+.titlecard h2{font-size:32px;margin:0}
+.titlecard p{font-size:20px;margin:0;opacity:.9}
+.tnum{font-family:var(--font-d);font-weight:700;font-size:clamp(38px,12vw,60px);line-height:1.05}
+.merke{display:flex;flex-direction:column;justify-content:center;min-height:50vh;padding:28px 22px;margin-top:8px;border-radius:18px;border:2px solid var(--ok);background:var(--okbg)}
+.merketext{font-size:22px;line-height:1.45;margin:0}
+nav{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+.btn{min-height:52px;border-radius:12px;border:1px solid var(--line);padding:0 18px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn[hidden]{display:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* VIER-Buchstaben */
+.vier{display:grid;gap:10px;margin:12px 0}
+.vrow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.vl{width:52px;height:52px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-family:var(--font-d);font-weight:700;font-size:28px;display:flex;align-items:center;justify-content:center}
+.vrow p{margin:0}
+.vrow b{font-family:var(--font-d)}
+.vier-title{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.vier-title p{display:flex;align-items:center;gap:12px;margin:0;font-family:var(--font-d);font-size:22px;font-weight:700}
+.vier-title .vl{background:var(--accent-ink);color:var(--accent);width:44px;height:44px;font-size:24px}
+.vl2{font-size:22px!important}
+/* Symbole */
+.sym{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;font-weight:700;font-family:var(--font-d)}
+.sym.y{background:var(--okbg);color:var(--ok);border:2px solid var(--ok)}
+.sym.m{background:var(--maybg);color:var(--may);border:2px solid var(--may)}
+.sym.x{background:var(--badbg);color:var(--bad);border:2px solid var(--bad)}
+.symrow{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;margin:10px 0}
+.symrow p{margin:2px 0 0}
+/* markierter Absatz */
+.para{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 0;margin:12px 0}
+.pl{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:17px;line-height:1.55}
+.pl:last-child{border-bottom:0}
+.pl.cut span{text-decoration:line-through;text-decoration-color:var(--bad);color:var(--muted)}
+.wavy{text-decoration:underline wavy var(--orig-line);text-underline-offset:4px}
+/* Markier-Aufgabe */
+.mrow{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.mrow.ok{border-color:var(--ok);background:var(--okbg)}
+.mrow.bad{border-color:var(--bad);background:var(--badbg)}
+.mrow p{margin:0 0 8px;font-size:17px}
+.mbtns{display:flex;gap:8px}
+.mb{min-width:56px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+.mb.on[data-v="y"]{border-color:var(--ok);background:var(--ok);color:var(--surface)}
+.mb.on[data-v="m"]{border-color:var(--may);background:var(--may);color:var(--surface)}
+.mb.on[data-v="x"]{border-color:var(--bad);background:var(--bad);color:var(--surface)}
+.mexp{font-size:15px;margin:8px 0 0}
+.mexp:empty{display:none}
+.check{width:100%;margin-top:4px}
+/* Tabelle Verbinder */
+.conn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.conn div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.conn b{display:block;font-family:var(--font-d);font-size:14px;color:var(--muted);font-weight:500}
+textarea{width:100%;min-height:130px;font:16px/1.5 var(--font-b);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.done{display:flex;flex-direction:column;gap:6px;padding:26px 22px;border-radius:18px;background:var(--accent);color:var(--accent-ink);margin-top:8px}
+.done .big{font-family:var(--font-d);font-weight:700;font-size:clamp(34px,10vw,48px);line-height:1.1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><b>Verdichten mit T4 (VIER)</b><span id="steplabel"></span></div>
+    <div class="track" role="progressbar" aria-label="Fortschritt"><div class="fill" id="bar"></div></div>
+  </header>
+
+  <main id="main">
+
+    <!-- Titelbild -->
+    <section class="screen">
+      <div class="titlecard">
+        <span class="tnum">T4 = VIER</span>
+        <h2>Verdichten bei einer Zusammenfassung</h2>
+        <div class="vier vier-title">
+          <p><span class="vl">V</span> Verstehen</p>
+          <p><span class="vl">I</span> Infos</p>
+          <p><span class="vl">E</span> Einordnen</p>
+          <p><span class="vl">R</span> Reduzieren</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Start -->
+    <section class="screen" hidden>
+      <h2>Das kannst du danach</h2>
+      <div class="card">
+        <ul class="ticks">
+          <li>Ich erkenne, welche Informationen in die Zusammenfassung müssen und welche nicht.</li>
+          <li>Ich markiere schon beim Lesen mit ✓, ✗ und 〜.</li>
+          <li>Ich schreibe die wichtigen Informationen mit eigenen Worten als kurzen, zusammenhängenden Text.</li>
+        </ul>
+      </div>
+      <p class="note"><strong>Grundlage:</strong> T1, T2 und T3 kennst du schon. Du brauchst sie im letzten Schritt von VIER.</p>
+      <p><strong>So geht’s:</strong> Bitte die Inhalte auf jeder Seite genau lesen! Löse die Mini-Aufgaben. Nach jeder richtigen Lösung klickst du auf „Weiter“.</p>
+      <p class="small">Alle Beispieltexte auf dieser Seite sind erfunden.</p>
+    </section>
+
+    <!-- Problem -->
+    <section class="screen" hidden>
+      <h2>Das Problem</h2>
+      <p>Mit T1–T3 schreibst du einen Satz mit eigenen Worten. Aber er wird dadurch <strong>nicht kürzer</strong>.</p>
+      <div class="card">
+        <p class="label">Original (20 Wörter)</p>
+        <p class="sent">In der Stadt gibt es viele Parks, Gärten und Wiesen, in denen sich die Menschen nach der Arbeit erholen können.</p>
+        <p class="label">Mit T1–T3 (16 Wörter)</p>
+        <p class="sent">Nach dem Arbeitstag können sich die Bewohner in zahlreichen Parks, Gärten und Wiesen der Stadt entspannen.</p>
+      </div>
+      <div class="card">
+        <h3>Die Rechnung für die Schularbeit</h3>
+        <p>Artikel: ca. <strong>700 Wörter</strong><br>Zusammenfassung: <strong>230–270 Wörter</strong></p>
+        <p>Von jedem Absatz bleibt also nur etwa <strong>ein Drittel</strong>.</p>
+      </div>
+      <p class="note">Du musst entscheiden: <strong>Was bleibt? Was kommt raus?</strong> Dabei hilft T4.</p>
+    </section>
+
+    <!-- VIER Überblick -->
+    <section class="screen" hidden>
+      <h2>T4 = VIER</h2>
+      <p>Drei Schritte. Die ersten beiden machst du <strong>schon beim Lesen</strong>.</p>
+      <div class="vier">
+        <div class="vrow"><span class="vl">V</span><p><b>Verstehen</b><br>Worum geht es im Absatz?</p></div>
+        <div class="vrow"><span class="vl vl2">IE</span><p><b>Infos Einordnen</b><br>Markieren: ✓ rein, ✗ raus, 〜 unsicher</p></div>
+        <div class="vrow"><span class="vl">R</span><p><b>Reduzieren</b><br>Weglassen, was raus muss. Den Rest mit T1–T3 neu formulieren und verbinden.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== V ===== -->
+    <section class="screen" hidden>
+      <div class="titlecard"><span class="tnum">V</span><h2>Verstehen</h2><p>Worum geht es?</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>V: Verstehen</h2>
+      <ol class="rules">
+        <li>Lies den Absatz <strong>einmal ganz</strong>. Noch ohne Stift.</li>
+        <li>Frag dich: <strong>Worum geht es hier?</strong> Antworte in einem kurzen Satz.</li>
+      </ol>
+      <div class="card">
+        <p class="label">Beispiel</p>
+        <p class="sent" style="font-size:17px">Wer abends durch Hietzing spaziert, kann ihnen plötzlich gegenüberstehen: Füchsen, die seelenruhig über den Gehsteig trotten. Rund 1.000 Füchse sollen mittlerweile im Wiener Stadtgebiet leben. In der Stadt finden die Tiere leicht Nahrung, etwa in offenen Mülltonnen oder in Gärten, in denen Katzenfutter herumsteht. Für Menschen sind sie in der Regel ungefährlich. Die Stadt bittet jedoch, die Tiere nicht zu füttern, da sie sonst ihre natürliche Scheu verlieren.</p>
+        <p class="label">Worum geht es?</p>
+        <p><mark class="n">In Wien leben viele Füchse, weil sie dort leicht Futter finden. Sie sind harmlos, sollen aber nicht gefüttert werden.</mark></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="v1" hidden>
+      <h2>Mini-Aufgabe V(erstehen) (1 von 2)</h2>
+      <p class="qtext">Lies den Absatz. Worum geht es?</p>
+      <p class="qsent">Die 16-jährige Sara aus Berlin postet kein Foto ohne Filter. Glattere Haut, größere Augen, schmalere Nase: Mit einer App ist das in wenigen Sekunden erledigt. Laut einer Umfrage nutzen rund zwei Drittel der Jugendlichen regelmäßig Schönheitsfilter. Psychologinnen warnen, dass der ständige Vergleich mit bearbeiteten Bildern das Selbstwertgefühl junger Menschen schwächen kann.</p>
+      <div class="quiz" data-id="v1">
+        <button class="opt" type="button" data-fb="Sara ist nur ein Beispiel am Anfang. Der Absatz handelt von vielen Jugendlichen.">Sara bearbeitet alle ihre Fotos, bevor sie sie postet.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Es geht um Jugendliche, die Filter nutzen, und um die Folgen für ihr Selbstwertgefühl.">Viele Jugendliche nutzen Schönheitsfilter, was ihrem Selbstwertgefühl schaden kann.</button>
+        <button class="opt" type="button" data-fb="Davon steht nichts im Absatz. Es geht nicht um die Technik.">Mit Apps kann man Fotos schnell und einfach bearbeiten.</button>
+        <button class="opt" type="button" data-fb="Die Umfrage ist nur eine Information im Absatz. Die Folgen für das Selbstwertgefühl fehlen.">Eine Umfrage zeigt, wie viele Jugendliche Filter verwenden.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+
+    <section class="screen" data-gate="v2" hidden>
+      <h2>Mini-Aufgabe V(erstehen) (2 von 2)</h2>
+      <p class="qtext">Lies den Absatz. Worum geht es?</p>
+      <p class="qsent">Ob Hundefriseur, Katzencafé oder Tierarztpraxis mit Abendöffnung: In Wien gibt es immer mehr Angebote für Haustiere. Grund dafür ist, dass in den letzten Jahren deutlich mehr Menschen ein Tier angeschafft haben. Viele Tierhalterinnen und Tierhalter geben dafür auch viel Geld aus, im Durchschnitt mehrere Hundert Euro im Jahr. Fachleute erwarten, dass dieser Markt weiter wächst.</p>
+      <div class="quiz" data-id="v2">
+        <button class="opt" type="button" data-fb="Das Katzencafé ist nur ein Beispiel am Anfang.">In Wien haben neue Katzencafés eröffnet.</button>
+        <button class="opt" type="button" data-fb="Das ist nur ein Detail. Der Grund und die Entwicklung fehlen.">Tierhalter geben mehrere Hundert Euro im Jahr aus.</button>
+        <button class="opt" type="button" data-fb="Zu allgemein: Der Absatz handelt nicht vom Leben in Wien insgesamt, sondern von Haustieren.">Das Leben in Wien hat sich in den letzten Jahren verändert.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Das ist die Hauptaussage mit dem Grund: mehr Haustiere, daher mehr Angebote.">Weil mehr Menschen Haustiere haben, gibt es in Wien immer mehr Angebote für sie.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== IE ===== -->
+    <section class="screen" hidden>
+      <div class="titlecard"><span class="tnum">IE</span><h2>Infos Einordnen</h2><p>Markieren mit ✓ ✗ 〜</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>IE: Infos Einordnen</h2>
+      <p>Lies den Absatz ein zweites Mal. Jetzt mit Stift. Setz an den Rand:</p>
+      <div class="symrow"><span class="sym y">✓</span><p><strong>rein:</strong> Hauptaussage, Ursache, Folge, Problem, Maßnahme oder Lösung, wer betroffen ist</p></div>
+      <div class="symrow"><span class="sym x">✗</span><p><strong>raus:</strong> Ausschmückungen, wörtliche Zitate, Wiederholungen, Namen von Beispielpersonen. Auch der Artikelbeginn kann dazugehören, wenn er nur eine kleine Szene erzählt.</p></div>
+      <div class="symrow"><span class="sym m">〜</span><p><strong>vielleicht wichtig</strong> (Wellenlinie): oft Zahlen, Beispiele, Hintergrund, Vorgeschichte. Darüber entscheidest du beim Reduzieren.</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>IE: Zwei typische Fallen</h2>
+      <div class="card">
+        <h3>1. Ein ausgeschmückter Artikelbeginn</h3>
+        <p>Manche Zeitungsartikel beginnen mit einer kleinen Szene, damit man weiterliest:</p>
+        <p class="qsent"><em>Die 15-jährige Apollonia greift nach dem Aufwachen als Erstes zum Handy.</em></p>
+        <p>Apollonia ist nur ein Beispiel. Ist der Beginn nur Ausschmückung, gehört er <strong>nicht</strong> in die Zusammenfassung. <span class="sym x">✗</span></p>
+        <p class="small">Aber Achtung: Manchmal steckt im Artikelbeginn schon eine wichtige Aussage. Dann bekommt er ein ✓.</p>
+      </div>
+      <div class="card">
+        <h3>2. Wörtliche Zitate</h3>
+        <p class="qsent"><em>„Viele merken gar nicht, wie viel Zeit sie online verbringen“, sagt eine Psychologin.</em></p>
+        <p>Das Zitat schreibst du nicht ab. Ist der Gedanke wichtig, gibst du ihn <strong>mit eigenen Worten</strong> wieder. Sonst: <span class="sym x">✗</span></p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>IE: Beispiel</h2>
+      <p>So sieht ein markierter Absatz aus:</p>
+      <div class="para">
+        <div class="pl"><span class="sym x">✗</span><span>Es ist kurz nach acht Uhr in der Mariahilfer Straße. Zwischen Radfahrern und Fußgängern schlängelt sich ein junger Mann auf einem E-Scooter durch, das Handy in der Hand.</span></div>
+        <div class="pl"><span class="sym m">〜</span><span>Szenen wie diese gehören in Wien längst zum Alltag.</span></div>
+        <div class="pl"><span class="sym m">〜</span><span>Seit einigen Jahren können in der Stadt E-Scooter ausgeliehen werden, mittlerweile sind mehrere Tausend unterwegs.</span></div>
+        <div class="pl"><span class="sym y">✓</span><span>Doch die Kritik wächst: Viele Roller werden achtlos auf Gehsteigen abgestellt und behindern dort vor allem ältere und sehbehinderte Menschen.</span></div>
+        <div class="pl"><span class="sym y">✓</span><span>Die Stadt hat deshalb strengere Regeln eingeführt: In manchen Bezirken dürfen die Scooter nur noch in eigenen Abstellzonen geparkt werden.</span></div>
+      </div>
+      <p class="small">✓ = Problem und Maßnahme. 〜 = Hintergrund. ✗ = ausgeschmückter Artikelbeginn.</p>
+    </section>
+
+    <section class="screen" data-gate="i1" hidden>
+      <h2>Mini-Aufgabe IE (1 von 3)</h2>
+      <p class="qtext">Ordne jeden Satz ein. Dann tippe auf „Prüfen“.</p>
+      <div class="mark" data-id="i1">
+        <div class="mrow" data-ok="x" data-exp="✗: ausgeschmückter Artikelbeginn mit Beispielperson."><p>Die 16-jährige Sara aus Berlin postet kein Foto ohne Filter.</p></div>
+        <div class="mrow" data-ok="xm" data-exp="✗ oder 〜: Das sind nur Beispiele und Ausschmückung."><p>Glattere Haut, größere Augen, schmalere Nase: Mit einer App ist das in wenigen Sekunden erledigt.</p></div>
+        <div class="mrow" data-ok="ym" data-exp="✓ oder 〜: Dass viele Jugendliche Filter nutzen, ist wichtig. Die genaue Zahl ist unsicher."><p>Laut einer Umfrage nutzen rund zwei Drittel der Jugendlichen regelmäßig Schönheitsfilter.</p></div>
+        <div class="mrow" data-ok="y" data-exp="✓: Das ist die Folge, also die wichtigste Information."><p>Psychologinnen warnen, dass der ständige Vergleich mit bearbeiteten Bildern das Selbstwertgefühl junger Menschen schwächen kann.</p></div>
+        <button class="btn primary check" type="button" disabled>Prüfen</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="i2" hidden>
+      <h2>Mini-Aufgabe IE (2 von 3)</h2>
+      <p class="qtext">Ordne jeden Satz ein. Dann tippe auf „Prüfen“.</p>
+      <div class="mark" data-id="i2">
+        <div class="mrow" data-ok="x" data-exp="✗: ausgeschmückter Artikelbeginn. Eine einzelne Taube ist nur ein Beispiel."><p>Jeden Morgen steigt am Karlsplatz eine Taube in die U1 und fährt zwei Stationen mit.</p></div>
+        <div class="mrow" data-ok="y" data-exp="✓: Hauptaussage. Tauben suchen in den Stationen nach Essen."><p>Was nach einem lustigen Video klingt, ist in Wien keine Seltenheit: Stadttauben haben gelernt, dass sie in U-Bahn-Stationen Essensreste finden.</p></div>
+        <div class="mrow" data-ok="ym" data-exp="✓ oder 〜: Dass Fahrgäste füttern, ist die Ursache. „Brot oder Pommes“ ist nur ein Beispiel."><p>Fahrgäste füttern die Vögel oft mit Brot oder Pommes.</p></div>
+        <div class="mrow" data-ok="y" data-exp="✓: Problem und Folge."><p>Fachleute halten das für problematisch, weil die Tiere von falscher Nahrung krank werden und sich durch das Füttern stark vermehren.</p></div>
+        <button class="btn primary check" type="button" disabled>Prüfen</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="i3" hidden>
+      <h2>Mini-Aufgabe IE (3 von 3)</h2>
+      <p class="qtext">Im Artikel steht dieses Zitat. Was machst du damit?</p>
+      <p class="qsent">„Viele Jugendliche merken gar nicht, wie viel Zeit sie online verbringen“, sagt die Psychologin Anna Berger.</p>
+      <div class="quiz" data-id="i3">
+        <button class="opt" type="button" data-fb="Wörtliche Zitate schreibst du in der Zusammenfassung nicht ab, auch nicht mit Anführungszeichen.">Ich übernehme das Zitat mit Anführungszeichen.</button>
+        <button class="opt" type="button" data-fb="Der Name einer Expertin ist für die Zusammenfassung meist unwichtig.">Ich schreibe auf jeden Fall den Namen der Psychologin dazu.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Zitate sind oft unsicher (〜). Ist der Gedanke wichtig, gibst du ihn mit eigenen Worten wieder, z. B.: Laut einer Psychologin unterschätzen viele Jugendliche ihre Zeit im Internet.">Ich markiere es mit 〜. Wenn der Gedanke wichtig ist, gebe ich ihn mit eigenen Worten wieder.</button>
+        <button class="opt" type="button" data-fb="Zitate sind nicht automatisch wichtig. Oft wiederholen sie nur, was schon im Text steht.">Ich markiere es mit ✓, weil Aussagen von Fachleuten immer wichtig sind.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== R ===== -->
+    <section class="screen" hidden>
+      <div class="titlecard"><span class="tnum">R</span><h2>Reduzieren</h2><p>Weglassen und neu formulieren</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>R, Schritt 1: Weglassen</h2>
+      <div class="symrow"><span class="sym x">✗</span><p>Alles mit ✗ lässt du weg.</p></div>
+      <div class="symrow"><span class="sym y">✓</span><p>Alles mit ✓ bleibt.</p></div>
+      <div class="symrow"><span class="sym m">〜</span><p>Frag dich: <em>Brauche ich diese Info, damit man die ✓ versteht?</em> Wenn ja und wenn Platz ist: behalten. Sonst: weglassen.</p></div>
+      <p class="note"><strong>Faustregel:</strong> Pro Absatz bleiben meist 1 bis 2 ✓-Infos.</p>
+      <p class="tip warn"><strong>Achtung:</strong> Nicht zu viel weglassen! Ursache und Folge gehören fast immer dazu.</p>
+    </section>
+
+    <section class="screen" data-gate="e1" hidden>
+      <h2>Mini-Aufgabe R(eduzieren) (1 von 3)</h2>
+      <p class="qtext">Erinnerst du dich an den E-Scooter-Absatz? Welche Infos bleiben <strong>auf jeden Fall</strong>?</p>
+      <div class="quiz" data-id="e1">
+        <button class="opt" type="button" data-fb="Der junge Mann mit Handy gehört zum ausgeschmückten Artikelbeginn. Er kommt raus.">der junge Mann in der Mariahilfer Straße und die neuen Regeln</button>
+        <button class="opt" type="button" data-fb="Das ist Hintergrund (〜). Es erklärt das Problem nicht.">wie viele Scooter es gibt und seit wann man sie ausleihen kann</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Problem (falsch abgestellte Scooter behindern Menschen) und Maßnahme (neue Regeln) sind die ✓-Infos.">die Kritik an falsch abgestellten Scootern und die neuen Regeln der Stadt</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>R, Schritt 2: Neu formulieren</h2>
+      <p>Was übrig bleibt, schreibst du <strong>mit eigenen Worten</strong> als zusammenhängenden Text. Dafür hast du:</p>
+      <ol class="rules">
+        <li><strong>T1–T3:</strong> Synonyme, Wortart wechseln, Satzbau ändern.</li>
+        <li><strong>Satzverbinder:</strong> Sie machen aus einzelnen Infos einen zusammenhängenden Text.</li>
+        <li><strong>Oberbegriff statt Aufzählung</strong>, wenn es passt: <em>TikTok, Instagram, Snapchat → soziale Netzwerke</em>.</li>
+      </ol>
+      <div class="conn">
+        <div><b>Grund</b>weil, da, deshalb</div>
+        <div><b>Gegensatz</b>jedoch, allerdings, obwohl</div>
+        <div><b>Folge</b>sodass, daher</div>
+        <div><b>Ergänzung</b>außerdem, zudem</div>
+      </div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>R: Beispiel</h2>
+      <p>Die Füchse von vorhin. Diese Infos bleiben:</p>
+      <div class="card">
+        <p><span class="sym y">✓</span> finden in der Stadt leicht Nahrung (Mülltonnen, Gärten)</p>
+        <p><span class="sym y">✓</span> für Menschen ungefährlich</p>
+        <p><span class="sym y">✓</span> nicht füttern, sonst verlieren sie ihre Scheu</p>
+      </div>
+      <div class="card">
+        <p class="label">Neu formuliert (31 statt 68 Wörter)</p>
+        <p class="sent"><mark class="n">Weil</mark> sie in Mülltonnen und Gärten leicht Futter finden, leben in Wien zahlreiche Füchse. Die Tiere gelten als harmlos, sollen <mark class="n">aber</mark> nicht gefüttert werden, <mark class="n">damit</mark> sie ihre Scheu vor Menschen behalten.</p>
+      </div>
+      <p class="small">Grün = Satzverbinder. Fast alle Wörter sind neu (T1–T3).</p>
+    </section>
+
+
+    <section class="screen" data-gate="r1" hidden>
+      <h2>Mini-Aufgabe R(eduzieren) (2 von 3)</h2>
+      <p class="qtext">Welcher Satzverbinder passt?</p>
+      <p class="qsent">Viele Fahrgäste ärgern sich über laute Handys in den Öffis. ________ startet nun eine Kampagne für mehr Rücksicht.</p>
+      <div class="quiz" data-id="r1">
+        <button class="opt" type="button" data-fb="„Trotzdem“ drückt einen Gegensatz aus. Die Kampagne ist aber die Folge des Ärgers.">Trotzdem</button>
+        <button class="opt" type="button" data-fb="„Außerdem“ ergänzt nur etwas. Der Zusammenhang (Ärger → Kampagne) geht verloren.">Außerdem</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Der Ärger ist der Grund, die Kampagne die Folge.">Deshalb</button>
+        <button class="opt" type="button" data-fb="„Dagegen“ stellt zwei Dinge gegenüber. Hier gibt es keinen Gegensatz.">Dagegen</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-gate="r2" hidden>
+      <h2>Mini-Aufgabe R(eduzieren) (3 von 3)</h2>
+      <p class="qtext">Welche Version reduziert den Tauben-Absatz am besten?</p>
+      <div class="quiz" data-id="r2">
+        <button class="opt" type="button" data-fb="Die Taube am Karlsplatz gehört zum ausgeschmückten Artikelbeginn (✗). Außerdem sind viele Wörter abgeschrieben.">Jeden Morgen fährt am Karlsplatz eine Taube mit der U1, weil Tauben in Stationen Essensreste finden und Fahrgäste sie mit Brot oder Pommes füttern.</button>
+        <button class="opt" type="button" data-correct data-fb="Richtig. Ursache, Hauptaussage und Problem sind drin. Die Ausschmückung fehlt, und alles ist mit eigenen Worten geschrieben.">Weil Fahrgäste sie mit Essensresten füttern, halten sich in Wiener U-Bahn-Stationen viele Tauben auf. Laut Fachleuten ist das problematisch, da die Vögel durch falsches Futter erkranken und sich stark vermehren.</button>
+        <button class="opt" type="button" data-fb="Der zweite Satz ist eine Meinung. Sie steht nicht im Text. Eine Zusammenfassung fügt nichts Neues hinzu.">In Wiener U-Bahn-Stationen leben viele Tauben, die von Fahrgästen gefüttert werden. Das Füttern sollte deshalb streng bestraft werden.</button>
+        <button class="opt" type="button" data-fb="Zu kurz: Das Problem (Krankheit, Vermehrung) fehlt. Das ist aber eine ✓-Info.">In Wien fahren Tauben mit der U-Bahn und finden dort Essensreste von Fahrgästen.</button>
+        <p class="fb" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Komplettbeispiel -->
+    <section class="screen" hidden>
+      <h2>VIER von Anfang bis Ende</h2>
+      <p><strong>V – Verstehen:</strong> Worum geht es? <mark class="n">Jugendliche verbringen viel Zeit in sozialen Netzwerken, was ihnen schaden kann.</mark></p>
+      <p><strong>IE – Infos Einordnen:</strong></p>
+      <div class="para">
+        <div class="pl"><span class="sym x">✗</span><span>Die 15-jährige Apollonia aus Floridsdorf greift nach dem Aufwachen als Erstes zum Handy.</span></div>
+        <div class="pl"><span class="sym y">✓</span><span>Damit ist sie nicht allein: Laut einer Studie verbringen österreichische Jugendliche täglich mehr als drei Stunden in sozialen Netzwerken.</span></div>
+        <div class="pl"><span class="sym m">〜</span><span>Am beliebtesten sind TikTok, Instagram und Snapchat.</span></div>
+        <div class="pl"><span class="sym y">✓</span><span>Fachleute warnen, dass die intensive Nutzung zu Schlafproblemen und Konzentrationsschwierigkeiten führen kann.</span></div>
+        <div class="pl"><span class="sym x">✗</span><span>„Viele merken gar nicht, wie viel Zeit sie online verbringen“, sagt eine Psychologin.</span></div>
+      </div>
+      <p><strong>R – Reduzieren:</strong> ✗ weglassen, 〜 hier auch weglassen, ✓ neu formulieren</p>
+      <div class="card"><p class="sent">Jugendliche in Österreich <mark class="n">nutzen</mark> soziale Netzwerke <mark class="n">mehrere Stunden am Tag</mark>, <mark class="n">was</mark> laut Fachleuten ihren <mark class="n">Schlaf</mark> und ihre <mark class="n">Konzentration beeinträchtigen</mark> kann.</p>
+      <p class="small">20 statt 64 Wörter.</p></div>
+    </section>
+
+
+    <section class="screen" hidden>
+      <div class="merke"><p class="label">Merke</p><p class="merketext"><strong>T4 = VIER</strong><br><strong>V</strong>erstehen<br><strong>I</strong>nfos <strong>E</strong>inordnen (✓ ✗ 〜)<br><strong>R</strong>eduzieren (weglassen, dann mit T1–T3 neu formulieren)</p></div>
+    </section>
+
+    <section class="screen" hidden>
+      <h2>Merkkarte: 4 Tools für die Zusammenfassung</h2>
+      <div class="card"><h3>T1 Synonyme</h3><p>Wörter ersetzen: <em>viele → zahlreiche</em></p></div>
+      <div class="card"><h3>T2 Wortart wechseln</h3><p><em>nutzen → die Nutzung</em></p></div>
+      <div class="card"><h3>T3 Satzbau ändern</h3><p>anderer Satzanfang, <em>weil → wegen</em></p></div>
+      <div class="card"><h3>T4 VIER</h3><p>Verstehen – Infos Einordnen (✓ ✗ 〜) – Reduzieren</p></div>
+    </section>
+
+
+    <!-- Abschluss -->
+    <section class="screen" id="end" hidden>
+      <div class="done">
+        <span class="big">Geschafft</span>
+        <p>Selbststudium T4 (VIER) abgeschlossen</p>
+        <p id="score"></p>
+        <p id="stamp" class="small" style="color:inherit;opacity:.85"></p>
+      </div>
+      <p class="tip">Mach einen <strong>Screenshot</strong> von diesem Bildschirm.</p>
+    </section>
+
+  </main>
+
+  <nav>
+    <button class="btn" id="back" type="button">Zurück</button>
+    <button class="btn primary" id="next" type="button">Weiter</button>
+  </nav>
+</div>
+
+<script>
+{
+  const screens=[...document.querySelectorAll('.screen')];
+  const bar=document.getElementById('bar'), lab=document.getElementById('steplabel');
+  const back=document.getElementById('back'), next=document.getElementById('next');
+  const main=document.getElementById('main');
+  const passed=new Set(), tries={};
+  const gates=[...document.querySelectorAll('[data-gate]')].map(s=>s.dataset.gate);
+  const coreCount=screens.filter(s=>!s.classList.contains('bonus')&&s.id!=='end').length;
+  let i=0;
+
+  function render(){
+    screens.forEach((s,k)=>s.hidden=k!==i);
+    const s=screens[i], isBonus=s.classList.contains('bonus');
+    if(isBonus){
+      const b=screens.filter(x=>x.classList.contains('bonus')), n=b.indexOf(s)+1;
+      lab.textContent='Bonus '+n+' von '+b.length;
+      bar.classList.add('bonus'); bar.style.width=(n/b.length*100)+'%';
+    }else if(s.id==='end'){
+      lab.textContent='Fertig'; bar.classList.remove('bonus'); bar.style.width='100%';
+      const first=gates.filter(g=>tries[g]===1).length;
+      document.getElementById('score').textContent='Mini-Aufgaben gelöst: '+passed.size+' von '+gates.length+' (davon '+first+' beim ersten Versuch richtig)';
+      const d=new Date();
+      document.getElementById('stamp').textContent=d.toLocaleDateString('de-AT')+', '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+    }else{
+      lab.textContent=(i+1)+' / '+coreCount;
+      bar.classList.remove('bonus'); bar.style.width=((i+1)/coreCount*100)+'%';
+    }
+    back.disabled=i===0;
+    const g=s.dataset.gate;
+    next.disabled=!!g&&!passed.has(g);
+    next.hidden=i===screens.length-1;
+    const nextS=screens[i+1];
+    next.textContent=(nextS&&nextS.classList.contains('bonus')&&!isBonus)?'Weiter zu den Bonuskarten':'Weiter';
+    main.scrollTop=0;
+  }
+  next.addEventListener('click',()=>{if(i<screens.length-1){i++;render();}});
+  back.addEventListener('click',()=>{if(i>0){i--;render();}});
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='TEXTAREA')return;
+    if(e.key==='ArrowRight'&&!next.disabled&&!next.hidden)next.click();
+    if(e.key==='ArrowLeft'&&!back.disabled)back.click();
+  });
+
+  function pass(id){passed.add(id);if(screens[i].dataset.gate===id)next.disabled=false;}
+
+  // Auswahl-Aufgaben
+  document.querySelectorAll('.quiz').forEach(q=>{
+    const id=q.dataset.id, fb=q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      tries[id]=(tries[id]||0)+1;
+      fb.textContent=b.dataset.fb||'';
+      if(b.hasAttribute('data-correct')){
+        b.classList.add('ok'); fb.className='fb ok';
+        q.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+        pass(id);
+      }else{
+        b.classList.add('bad'); b.disabled=true; fb.className='fb bad';
+      }
+    }));
+  });
+
+  // Markier-Aufgaben
+  const SY={y:'✓',m:'〜',x:'✗'};
+  document.querySelectorAll('.mark').forEach(m=>{
+    const id=m.dataset.id, rows=[...m.querySelectorAll('.mrow')], chk=m.querySelector('.check'), fb=m.querySelector('.fb');
+    rows.forEach(r=>{
+      const wrap=document.createElement('div'); wrap.className='mbtns';
+      wrap.innerHTML=['y','x','m'].map(v=>'<button type="button" class="mb" data-v="'+v+'" aria-label="'+SY[v]+'">'+SY[v]+'</button>').join('');
+      r.appendChild(wrap);
+      const ex=document.createElement('p'); ex.className='mexp'; r.appendChild(ex);
+      wrap.querySelectorAll('.mb').forEach(b=>b.addEventListener('click',()=>{
+        if(passed.has(id))return;
+        wrap.querySelectorAll('.mb').forEach(x=>x.classList.toggle('on',x===b));
+        r.dataset.sel=b.dataset.v; r.classList.remove('ok','bad'); ex.textContent='';
+        chk.disabled=!rows.every(x=>x.dataset.sel);
+      }));
+    });
+    chk.addEventListener('click',()=>{
+      tries[id]=(tries[id]||0)+1;
+      let all=true;
+      rows.forEach(r=>{
+        const ok=r.dataset.ok.includes(r.dataset.sel);
+        r.classList.toggle('ok',ok); r.classList.toggle('bad',!ok);
+        r.querySelector('.mexp').textContent=ok?r.dataset.exp:'Noch nicht. Lies den Satz noch einmal: Ist das eine Hauptaussage, eine Ursache oder Folge (✓), ein Detail, das vielleicht wichtig ist (〜), oder nur Ausschmückung (✗)?';
+        if(!ok)all=false;
+      });
+      if(all){fb.className='fb ok';fb.textContent='Richtig eingeordnet.';chk.disabled=true;pass(id);}
+      else{fb.className='fb bad';fb.textContent='Ändere die rot markierten Sätze und prüfe noch einmal.';}
+    });
+  });
+
+  render();
+}
+</script>
+</body>
+</html>
