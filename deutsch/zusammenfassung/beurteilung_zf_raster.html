@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zusammenfassung unter der Lupe</title>
+<meta name="claude:search" content="Unterrichtspräsentation im Querformat zum Beurteilen einer Zusammenfassung. Farbige Markierungen zeigen schrittweise gute und problematische Stellen in drei Bereichen, danach folgt die Zuordnung zum Beurteilungsraster. Mit Clicker steuerbar.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1d2433;overflow:hidden;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2a3c}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:#f7f5f0;overflow:hidden;border-radius:6px}
+.slide{position:absolute;inset:0;padding:40px 56px 52px;display:none}
+.slide.active{display:block}
+h1{font-size:64px;line-height:1.1;color:#1f2a3c}
+h2{font-size:38px;margin-bottom:22px;display:flex;align-items:center;gap:16px}
+.bnr{display:inline-flex;width:52px;height:52px;border-radius:50%;background:#2b3a55;color:#fff;align-items:center;justify-content:center;font-size:30px}
+.title{display:none;text-align:center;padding-top:110px}
+.title.active{display:block}
+.lupe{width:220px;height:220px;margin-bottom:20px}
+.sub{font-size:32px;color:#556;margin-top:16px}
+[data-step]{transition:opacity .35s,background-color .35s,box-shadow .35s}
+/* cards */
+.cards{display:flex;gap:28px;margin-top:110px}
+.card{flex:1;min-height:240px;background:#fff;border-radius:14px;padding:36px 30px;box-shadow:0 3px 10px rgba(0,0,0,.08);border-top:8px solid #2b3a55;opacity:0}
+.card.on{opacity:1}
+.cnr{font-size:54px;font-weight:800;color:#2b3a55}
+.card h3{font-size:34px;margin:8px 0 6px}
+.card p{font-size:26px;line-height:1.55;color:#334}
+/* ask */
+.ask{margin-top:10px}
+.ask .big{font-size:32px;line-height:1.45}
+.slots{display:flex;gap:24px;margin:40px 0 30px}
+.slots div{flex:1;background:#fff;border:3px dashed #9aa6b8;border-radius:14px;padding:22px;font-size:26px;font-weight:600;display:flex;flex-direction:column;gap:10px}
+.slots span{font-size:22px;color:#fff;background:#2b3a55;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.slots em{font-style:normal;font-size:58px;color:#9aa6b8;text-align:center}
+.hint{font-size:24px;color:#556}
+/* marked text */
+.cols{display:flex;gap:30px;height:580px}
+.text{flex:0 0 720px;background:#fff;border-radius:12px;padding:22px 26px;font-size:19px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.text p{margin-bottom:10px}
+.side{flex:1;display:flex;flex-direction:column;gap:10px}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:18px}
+.lg{padding:3px 12px;border-radius:6px;font-weight:700}
+.lg.g{background:#cdebd5;border:2px solid #2e8b57}
+.lg.r{background:#f8d3cb;border:2px solid #c0392b}
+.lgt{color:#556;font-size:16px}
+.mk{border-radius:4px;padding:1px 0}
+.mk .nr{display:none;font-size:13px;font-weight:800;color:#fff;border-radius:9px;padding:0 5px;margin-left:2px}
+.mk.on.g{background:#cdebd5;box-shadow:inset 0 -3px 0 #2e8b57}
+.mk.on.r{background:#f8d3cb;box-shadow:inset 0 -3px 0 #c0392b}
+.mk.on .nr{display:inline}
+.mk.g .nr{background:#2e8b57}.mk.r .nr{background:#c0392b}
+.mk.miss{opacity:0;font-weight:700;color:#c0392b;border:2px dashed #c0392b;padding:0 8px}
+.mk.miss.on{opacity:1}
+.notes{list-style:none;display:flex;flex-direction:column;gap:6px}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.28;background:#fff;border-radius:8px;padding:5px 10px;border-left:6px solid #999;opacity:0}
+.note.on{opacity:1}
+.note.g{border-color:#2e8b57}.note.r{border-color:#c0392b}
+.note .nr{flex:0 0 26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.note.g .nr{background:#2e8b57}.note.r .nr{background:#c0392b}
+.tag{display:inline-block;font-size:13px;font-weight:800;background:#2b3a55;color:#fff;border-radius:4px;padding:0 6px;margin-right:8px;vertical-align:2px}
+/* raster */
+.raster{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:17px}
+.raster thead th{font-size:18px;text-align:left;padding:6px 10px;color:#334}
+.raster th,.raster td{padding:7px 10px;vertical-align:middle;line-height:1.3}
+.raster tbody th{background:#2b3a55;color:#fff;width:200px;text-align:left;border-radius:8px 0 0 8px;font-size:18px}
+.raster tbody td{background:#fff;color:#99a}
+.raster .why{width:300px;color:#1f2a3c;opacity:0;border-radius:0 8px 8px 0;font-weight:600}
+.raster .rrow.on td.lv{background:#ffe9a8;color:#1f2a3c;font-weight:700;box-shadow:inset 0 0 0 3px #e0a800}
+.lvb{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#e0a800;color:#fff;align-items:center;justify-content:center;margin-right:6px}
+.raster .rrow.on .why{opacity:1}
+.rnote{font-size:22px;margin-top:14px;color:#334}
+.qbox{font-size:26px;line-height:1.3;background:#fff;border-radius:12px;padding:16px 18px;border-left:8px solid #2b3a55;margin-bottom:6px}.qbox.g{border-color:#2e8b57}.qbox.r{border-color:#c0392b}.qbox .lgt{display:block;margin-top:8px}
+.verdict{display:table;margin:10px 0 0 auto;font-size:30px;background:#2b3a55;color:#fff;padding:12px 28px;border-radius:12px;opacity:0}
+.verdict.on{opacity:1}
+/* sum */
+.sum{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:40px}
+.sb{width:250px;height:200px;background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:96px;font-weight:800;color:#2b3a55;opacity:0}
+.sb small{font-size:20px;font-weight:600;color:#556}
+.op{font-size:60px;font-weight:800;color:#2b3a55;opacity:0}
+.final{text-align:center;font-size:48px;margin-top:44px;opacity:0}
+.q{text-align:center;font-size:28px;color:#334;margin-top:30px;opacity:0}
+.sb.on,.op.on,.final.on,.q.on{opacity:1}
+/* tips */
+.tips{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.tips li{font-size:28px;background:#fff;border-left:8px solid #2e8b57;border-radius:10px;padding:13px 20px;opacity:0}
+.tips li.on{opacity:1}
+/* ui */
+#ui{position:fixed;top:10px;right:12px;display:flex;gap:8px;z-index:20}
+#ui button,.navbtn{font:inherit;font-size:14px;background:rgba(255,255,255,.88);border:1px solid #bbb;border-radius:8px;padding:6px 10px;cursor:pointer}
+#counter{background:rgba(255,255,255,.88);border-radius:8px;padding:6px 10px;font-size:14px}
+.navbtn{position:fixed;top:50%;transform:translateY(-50%);font-size:28px;width:46px;height:70px;z-index:20;opacity:.55}
+.navbtn:hover{opacity:1}
+#prev{left:6px}#next{right:6px}
+#help{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);color:#cfd6e2;font-size:12px;z-index:20;white-space:nowrap}
+#black{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#rotate{position:fixed;inset:0;background:#1d2433;color:#fff;display:none;align-items:center;justify-content:center;font-size:24px;z-index:60}
+@media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<div id="stage">
+<section class="slide title"><svg class="lupe" viewBox="0 0 200 200" aria-hidden="true"><rect x="22" y="30" width="110" height="140" rx="8" fill="#fff" stroke="#2b3a55" stroke-width="5"/><g stroke="#9aa6b8" stroke-width="5" stroke-linecap="round"><line x1="40" y1="60" x2="112" y2="60"/><line x1="40" y1="80" x2="100" y2="80"/><line x1="40" y1="100" x2="112" y2="100"/><line x1="40" y1="120" x2="90" y2="120"/></g><rect x="40" y="94" width="40" height="12" rx="3" fill="#f4b6aa" opacity=".8"/><rect x="40" y="54" width="50" height="12" rx="3" fill="#a8dcb5" opacity=".8"/><circle cx="128" cy="112" r="38" fill="rgba(255,255,255,.35)" stroke="#2b3a55" stroke-width="9"/><line x1="156" y1="140" x2="188" y2="172" stroke="#2b3a55" stroke-width="14" stroke-linecap="round"/></svg>
+<h1>Beurteilung mit Hilfe des Rasters</h1><p class="sub">am Beispiel einer (Mini-)Zusammenfassung</p></section>
+<section class="slide"><h2>Drei Bereiche – wie bei der Schularbeit</h2>
+<div class="cards">
+<div class="card" data-step="1"><div class="cnr">1</div><h3>Inhalt und Textstruktur</h3></div>
+<div class="card" data-step="2"><div class="cnr">2</div><h3>Ausdruck und Stil</h3></div>
+<div class="card" data-step="3"><div class="cnr">3</div><h3>Sprachrichtigkeit</h3></div>
+</div></section>
+<section class="slide"><h2>Welche Note gebt ihr?</h2>
+<div class="ask"><p class="big">Lest die Zusammenfassung auf eurem Blatt.<br><b>Besprecht zu zweit: Welche Note gebt ihr in jedem Bereich – und warum?</b></p>
+<div class="slots"><div><span>1</span>Inhalt und Textstruktur<em>?</em></div><div><span>2</span>Ausdruck und Stil<em>?</em></div><div><span>3</span>Sprachrichtigkeit<em>?</em></div></div>
+<p class="hint">Begründet mit dem Beurteilungsraster und mit Stellen aus dem Text.</p></div></section>
+<section class="slide"><h2><span class="bnr">1</span>Inhalt und Textstruktur</h2>
+<div class="cols"><div class="text"><p><span class="mk g" data-step="1">Im Artikel „So gefährden soziale Medien die Psyche von Jugendlichen“, der am 20. Jänner 2025 auf krone.at erschienen ist, geht es um eine Studie über die psychische Gesundheit junger Menschen.<sup class="nr">1</sup></span></p>
+<p>Rund 14.500 Jugendliche wurden befragt, die Ergebnisse gab es am Montag bei einer Pressekonferenz in Wien. Die meisten waren mit ihrem Leben zufrieden aber die Zufriedenheit nehmen leicht ab. Depressionen sind weit verbreitet. Die Jugendlichen hängen täglich rund vier Stunden am Handy. <span class="mk g" data-step="2">Vor allem Instagram und andere Soziale Medien schaden der Psyche<sup class="nr">2</sup></span>, weil sich dort alle von ihrer besten Seite zeigen. <span class="mk g" data-step="3">Viele vergleichen ihr echtes Leben mit diesen geschönten Bilder<sup class="nr">3</sup></span> und merken, das sie nicht so perfekt sind. Ich finde das sehr traurig. „Die Effekte sind zwar klein, aber relevant“, sagt Tobias Dienlin.</p>
+<p>Dann gibt es noch Krisen wie Krieg. Dann führte der Psychologe Golli Marboe <span class="mk g" data-step="4">die „Mental Health Days“ an Schulen<sup class="nr">4</sup></span> ein wo über Mobbing und Ängste gesprochen wird. Das Geld dafür ist aber leider noch nicht gesichert.</p></div>
+<div class="side"><div class="qbox g">Was ist inhaltlich <b>gut gelungen</b>?</div><ol class="notes"><li class="note g" data-step="1"><b class="nr">1</b><span>Einleitung: Titel, Quelle, Datum, Thema</span></li><li class="note g" data-step="2"><b class="nr">2</b><span>Kerninfo: Social Media schadet</span></li><li class="note g" data-step="3"><b class="nr">3</b><span>Kerninfo: der Grund (Vergleich)</span></li><li class="note g" data-step="4"><b class="nr">4</b><span>Kerninfo: Was dagegen getan wird</span></li></ol></div></div></section>
+<section class="slide"><h2><span class="bnr">1</span>Inhalt und Textstruktur</h2>
+<div class="cols"><div class="text"><p>Im Artikel „So gefährden soziale Medien die Psyche von Jugendlichen“, der am 20. Jänner 2025 auf krone.at erschienen ist, geht es um eine Studie über die psychische Gesundheit junger Menschen.</p>
+<p>Rund 14.500 Jugendliche wurden befragt, <span class="mk r" data-step="1">die Ergebnisse gab es am Montag bei einer Pressekonferenz in Wien<sup class="nr">1</sup></span>. Die meisten <span class="mk r" data-step="2">waren<sup class="nr">2</sup></span> mit ihrem Leben zufrieden aber die Zufriedenheit nehmen leicht ab. Depressionen sind weit verbreitet. Die Jugendlichen hängen täglich rund vier Stunden am Handy. Vor allem Instagram und andere Soziale Medien schaden der Psyche, weil sich dort alle von ihrer besten Seite zeigen. Viele vergleichen ihr echtes Leben mit diesen geschönten Bilder und merken, das sie nicht so perfekt sind. <span class="mk r" data-step="3">Ich finde das sehr traurig.<sup class="nr">3</sup></span> „Die Effekte sind zwar klein, aber relevant“, sagt Tobias Dienlin.</p>
+<p><span class="mk r" data-step="4">Dann gibt es noch Krisen wie Krieg.<sup class="nr">4</sup></span> Dann <span class="mk r" data-step="2">führte<sup class="nr">2</sup></span> <span class="mk r" data-step="5">der Psychologe<sup class="nr">5</sup></span> Golli Marboe die „Mental Health Days“ an Schulen <span class="mk r" data-step="2">ein<sup class="nr">2</sup></span> wo über Mobbing und Ängste gesprochen wird. Das Geld dafür ist aber <span class="mk r" data-step="3">leider<sup class="nr">3</sup></span> noch nicht gesichert. <span class="mk r miss" data-step="6">fehlt ?<sup class="nr">6</sup></span></p></div>
+<div class="side"><div class="qbox r">Was ist inhaltlich <b>problematisch</b>?</div><ol class="notes"><li class="note r" data-step="1"><b class="nr">1</b><span>Unwichtiges Detail</span></li><li class="note r" data-step="2"><b class="nr">2</b><span>Präteritum statt Präsens (2×)</span></li><li class="note r" data-step="3"><b class="nr">3</b><span>Meinung und Wertung („traurig“, „leider“)</span></li><li class="note r" data-step="4"><b class="nr">4</b><span>Gedankensprung bei den Krisen</span></li><li class="note r" data-step="5"><b class="nr">5</b><span>Falsch: Marboe ist Autor, kein Psychologe</span></li><li class="note r" data-step="6"><b class="nr">6</b><span>Fehlt: Forderung nach mehr Schulpsycholog:innen</span></li></ol></div></div></section>
+<section class="slide"><h2><span class="bnr">1</span>Inhalt und Textstruktur: Beurteilung</h2>
+<table class="raster"><thead><tr><th></th><th>Gut (2)</th><th>Befriedigend (3)</th><th>Genügend (4)</th><th>Darum</th></tr></thead>
+<tbody><tr class="rrow" data-step="1"><th>Textsorte umgesetzt</th><td>durchgehend</td><td class="lv">weitgehend</td><td>überwiegend erkennbar</td><td class="why"><b class="lvb">3</b> Einleitung vollständig, aber Meinung und Präteritum</td></tr>
+<tr class="rrow" data-step="2"><th>Textvorlage erfasst</th><td>über die Kernaussage hinaus</td><td class="lv">Kernaussage</td><td>einige wichtige Aspekte</td><td class="why"><b class="lvb">3</b> Kerninfos da, aber Forderung fehlt und Nebensache drin</td></tr>
+<tr class="rrow" data-step="3"><th>Inhalt sachlich richtig</th><td class="lv">Mehrheit der Textabschnitte durchgehend</td><td>wichtige Teilinhalte zur Gänze</td><td>wichtige Teilinhalte im Wesentlichen</td><td class="why"><b class="lvb">2</b> fast alles richtig, nur ein Fehler (Marboe ist kein Psychologe)</td></tr>
+<tr class="rrow" data-step="4"><th>Gliederung</th><td>klar</td><td class="lv">weitgehend</td><td>grob erkennbar</td><td class="why"><b class="lvb">3</b> Einleitung klar, aber Absatz 2 ist überladen</td></tr>
+<tr class="rrow" data-step="5"><th>Bezug zur Textvorlage</th><td class="lv">weitgehend gelungen</td><td>eindeutig</td><td>in einigen Punkten</td><td class="why"><b class="lvb">2</b> fast alles bezieht sich klar auf den Artikel</td></tr>
+<tr class="rrow" data-step="6"><th>Zusammenhang</th><td>weitgehend klar, frei von Gedankensprüngen</td><td class="lv">durchgehend erkennbar; Verknüpfungen nachvollziehbar</td><td>überwiegend, innerhalb der Absätze</td><td class="why"><b class="lvb">3</b> „Dann … Dann“, Gedankensprung bei den Krisen</td></tr></tbody></table>
+<div class="verdict" data-step="7">4× 3, 2× 2 → Bereich 1: <b>Befriedigend (3)</b></div></section>
+<section class="slide"><h2><span class="bnr">2</span>Ausdruck und Stil</h2>
+<div class="cols"><div class="text"><p>Im Artikel „So gefährden soziale Medien die Psyche von Jugendlichen“, <span class="mk g" data-step="1">der am 20. Jänner 2025 auf krone.at erschienen ist<sup class="nr">1</sup></span>, geht es um eine Studie über die psychische Gesundheit junger Menschen.</p>
+<p>Rund 14.500 Jugendliche wurden befragt, die Ergebnisse gab es am Montag bei einer Pressekonferenz in Wien. Die meisten waren mit ihrem Leben zufrieden aber die Zufriedenheit nehmen leicht ab. Depressionen sind weit verbreitet. Die Jugendlichen hängen täglich rund vier Stunden am Handy. Vor allem Instagram und andere Soziale Medien schaden der Psyche, <span class="mk g" data-step="2">weil sich dort alle von ihrer besten Seite zeigen<sup class="nr">2</sup></span>. <span class="mk g" data-step="3">Viele vergleichen ihr echtes Leben mit diesen geschönten Bilder<sup class="nr">3</sup></span> und merken, das sie nicht so perfekt sind. Ich finde das sehr traurig. „Die Effekte sind zwar klein, aber relevant“, sagt Tobias Dienlin.</p>
+<p>Dann gibt es noch Krisen wie Krieg. Dann führte der Psychologe Golli Marboe die „Mental Health Days“ an Schulen ein wo über Mobbing und Ängste gesprochen wird. Das Geld dafür ist aber leider noch nicht gesichert.</p></div>
+<div class="side"><div class="qbox g">Was ist sprachlich <b>gut formuliert</b>?</div><ol class="notes"><li class="note g" data-step="1"><b class="nr">1</b><span>Relativsatz baut Infos geschickt ein</span></li><li class="note g" data-step="2"><b class="nr">2</b><span>Eigene Worte, Nebensatz mit „weil“</span></li><li class="note g" data-step="3"><b class="nr">3</b><span>Eigene Formulierung, treffendes Wort „geschönt“</span></li></ol></div></div></section>
+<section class="slide"><h2><span class="bnr">2</span>Ausdruck und Stil</h2>
+<div class="cols"><div class="text"><p>Im Artikel „So gefährden soziale Medien die Psyche von Jugendlichen“, der am 20. Jänner 2025 auf krone.at erschienen ist, geht es um eine Studie über die psychische Gesundheit junger Menschen.</p>
+<p>Rund 14.500 <span class="mk r" data-step="1">Jugendliche<sup class="nr">1</sup></span> wurden befragt, die Ergebnisse <span class="mk r" data-step="2">gab es<sup class="nr">2</sup></span> am Montag bei einer Pressekonferenz in Wien. Die meisten waren mit ihrem Leben zufrieden aber die Zufriedenheit nehmen leicht ab. <span class="mk r" data-step="3">Depressionen sind weit verbreitet.<sup class="nr">3</sup></span> Die <span class="mk r" data-step="1">Jugendlichen<sup class="nr">1</sup></span> <span class="mk r" data-step="4">hängen<sup class="nr">4</sup></span> täglich rund vier Stunden <span class="mk r" data-step="4">am Handy<sup class="nr">4</sup></span>. Vor allem Instagram und andere Soziale Medien schaden der Psyche, weil sich dort alle von ihrer besten Seite zeigen. Viele vergleichen ihr echtes Leben mit diesen geschönten Bilder und merken, das sie nicht so perfekt sind. Ich finde das sehr traurig. <span class="mk r" data-step="5">„Die Effekte sind zwar klein, aber relevant“<sup class="nr">5</sup></span>, sagt Tobias Dienlin.</p>
+<p><span class="mk r" data-step="6">Dann<sup class="nr">6</sup></span> gibt es noch Krisen wie Krieg. <span class="mk r" data-step="6">Dann<sup class="nr">6</sup></span> führte der Psychologe Golli Marboe die „Mental Health Days“ an Schulen ein wo über Mobbing und Ängste gesprochen wird. Das Geld dafür ist aber leider noch nicht gesichert.</p></div>
+<div class="side"><div class="qbox r">Was klingt <b>unpassend</b> oder ist <b>nicht selbst formuliert</b>?</div><ol class="notes"><li class="note r" data-step="1"><b class="nr">1</b><span>Wortwiederholung (besser: Befragte, junge Menschen)</span></li><li class="note r" data-step="2"><b class="nr">2</b><span>Ungenau (besser: wurden vorgestellt)</span></li><li class="note r" data-step="3"><b class="nr">3</b><span>Wörtlich aus dem Artikel abgeschrieben</span></li><li class="note r" data-step="4"><b class="nr">4</b><span>Umgangssprache (besser: verbringen … mit dem Handy)</span></li><li class="note r" data-step="5"><b class="nr">5</b><span>Zitat statt eigener Worte</span></li><li class="note r" data-step="6"><b class="nr">6</b><span>Gleiche Satzanfänge (besser: Außerdem, Deshalb …)</span></li></ol></div></div></section>
+<section class="slide"><h2><span class="bnr">2</span>Ausdruck und Stil: Beurteilung</h2>
+<table class="raster"><thead><tr><th></th><th>Gut (2)</th><th>Befriedigend (3)</th><th>Genügend (4)</th><th>Darum</th></tr></thead>
+<tbody><tr class="rrow" data-step="1"><th>Sprache passt zur Textsorte</th><td>durchgehend</td><td class="lv">weitgehend</td><td>überwiegend</td><td class="why"><b class="lvb">3</b> meist sachlich, aber „hängen“ und „gab es“</td></tr>
+<tr class="rrow" data-step="2"><th>Wortwahl</th><td>treffend und abwechslungsreich</td><td class="lv">erkennbare Abwechslung</td><td>wenig Abwechslung</td><td class="why"><b class="lvb">3</b> „geschönt“ ist treffend, aber Wiederholungen</td></tr>
+<tr class="rrow" data-step="3"><th>Ausdrucksweise</th><td>richtige Redewendungen</td><td class="lv">weitgehend genau und angemessen</td><td>in den Schlüsselbegriffen treffend, überwiegend passend</td><td class="why"><b class="lvb">3</b> meist genau, stellenweise ungenau</td></tr>
+<tr class="rrow" data-step="4"><th>Satzbau</th><td>abwechslungsreich und komplex</td><td class="lv">erkennbare Abwechslung</td><td>in Ansätzen erkennbare Abwechslung</td><td class="why"><b class="lvb">3</b> gute Nebensätze, aber viele kurze Sätze und „Dann … Dann“</td></tr>
+<tr class="rrow" data-step="5"><th>Eigene Formulierungen</th><td class="lv">weitgehend</td><td>Ansätze</td><td>an die Textvorlage angelehnt, vieles wörtlich übernommen</td><td class="why"><b class="lvb">2</b> großteils umformuliert, nur ein Satz und das Zitat abgeschrieben</td></tr></tbody></table>
+<div class="verdict" data-step="6">4× 3, 1× 2 → Bereich 2: <b>Befriedigend (3)</b></div></section>
+<section class="slide"><h2><span class="bnr">3</span>Sprachrichtigkeit</h2>
+<div class="cols"><div class="text"><p>Im Artikel „So gefährden soziale Medien die Psyche von Jugendlichen“, der am 20. Jänner 2025 auf krone.at erschienen ist, geht es um eine Studie über die psychische Gesundheit junger Menschen.</p>
+<p>Rund 14.500 Jugendliche wurden befragt, die Ergebnisse gab es am Montag bei einer Pressekonferenz in Wien. Die meisten waren mit ihrem Leben <span class="mk r" data-step="1">zufrieden aber<sup class="nr">1</sup></span> die Zufriedenheit <span class="mk r" data-step="2">nehmen<sup class="nr">2</sup></span> leicht ab. Depressionen sind weit verbreitet. Die Jugendlichen hängen täglich rund vier Stunden am Handy. Vor allem Instagram und andere <span class="mk r" data-step="3">Soziale<sup class="nr">3</sup></span> Medien schaden der Psyche, weil sich dort alle von ihrer besten Seite zeigen. Viele vergleichen ihr echtes Leben mit diesen geschönten <span class="mk r" data-step="4">Bilder<sup class="nr">4</sup></span> und merken, <span class="mk r" data-step="5">das<sup class="nr">5</sup></span> sie nicht so perfekt sind. Ich finde das sehr traurig. „Die Effekte sind zwar klein, aber relevant“, sagt Tobias Dienlin.</p>
+<p>Dann gibt es noch Krisen wie Krieg. Dann führte der Psychologe Golli Marboe die „Mental Health Days“ an Schulen ein <span class="mk r" data-step="6">wo<sup class="nr">6</sup></span> über Mobbing und Ängste gesprochen wird. Das Geld dafür ist aber leider noch nicht gesichert.</p></div>
+<div class="side"><div class="qbox r">Welche <b>Fehler</b> findet ihr?<span class="lgt">R = Rechtschreibung · Z = Zeichensetzung · G = Grammatik</span></div><ol class="notes"><li class="note r" data-step="1"><b class="nr">1</b><span><span class="tag">Z</span>zufrieden<b>,</b> aber</span></li><li class="note r" data-step="2"><b class="nr">2</b><span><span class="tag">G</span>die Zufriedenheit <b>nimmt</b> ab</span></li><li class="note r" data-step="3"><b class="nr">3</b><span><span class="tag">R</span><b>soziale</b> Medien (Adjektiv klein)</span></li><li class="note r" data-step="4"><b class="nr">4</b><span><span class="tag">G</span>mit diesen geschönten <b>Bildern</b></span></li><li class="note r" data-step="5"><b class="nr">5</b><span><span class="tag">R</span>merken, <b>dass</b> sie …</span></li><li class="note r" data-step="6"><b class="nr">6</b><span><span class="tag">Z</span>an Schulen ein<b>,</b> wo …</span></li></ol></div></div></section>
+<section class="slide"><h2><span class="bnr">3</span>Sprachrichtigkeit: Beurteilung</h2>
+<table class="raster"><thead><tr><th></th><th>Gut (2)</th><th>Befriedigend (3)</th><th>Genügend (4)</th><th>Darum</th></tr></thead>
+<tbody><tr class="rrow" data-step="1"><th>Rechtschreibung und Zeichensetzung</th><td>nur vereinzelte Fehler</td><td class="lv">weitgehend richtig</td><td>Regeln deutlich erkennbar angewendet</td><td class="why"><b class="lvb">3</b> 4 Fehlertypen: das/dass, Groß-/Kleinschreibung, Beistrich vor „aber“, Beistrich vor Nebensatz</td></tr>
+<tr class="rrow" data-step="2"><th>Grammatik</th><td>frei von Verstößen gegen mehrere Regeln</td><td class="lv">weitgehend richtig</td><td>überwiegend richtig</td><td class="why"><b class="lvb">3</b> 2 Fehlertypen, also mehr als eine Regel verletzt: Verb passt nicht zum Subjekt („nehmen“), falscher Fall („Bilder“)</td></tr></tbody></table>
+<p class="rnote">Gezählt wird jeder <b>Fehlertyp</b> nur einmal, egal wie oft er vorkommt.</p><div class="verdict" data-step="3">2× 3 → Bereich 3: <b>Befriedigend (3)</b></div></section>
+</div>
+<div id="ui"><span id="counter"></span><button id="modeBtn" type="button">Clicker: Schritte</button><button id="fsBtn" type="button">Vollbild</button></div>
+<button class="navbtn" id="prev" type="button" aria-label="Vorige Folie">‹</button>
+<button class="navbtn" id="next" type="button" aria-label="Nächste Folie">›</button>
+<div id="help"></div>
+<div id="black"></div>
+<div id="rotate">Bitte quer halten</div>
+<script>
+(function(){
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var stage=document.getElementById('stage');
+var MODES=['Schritte','Schritte + Begriffe','Folien'];
+var mode=0; try{var m=localStorage.getItem('praesi_clicker_mode'); if(m!==null&&MODES[+m])mode=+m;}catch(e){}
+var cur=0, step=0;
+function maxStep(s){var mx=0;[].forEach.call(s.querySelectorAll('[data-step]'),function(el){mx=Math.max(mx,+el.getAttribute('data-step'));});return mx;}
+var maxes=slides.map(maxStep);
+function render(){
+  slides.forEach(function(s,i){s.classList.toggle('active',i===cur);});
+  [].forEach.call(slides[cur].querySelectorAll('[data-step]'),function(el){el.classList.toggle('on',+el.getAttribute('data-step')<=step);});
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('modeBtn').textContent='Clicker: '+MODES[mode];
+  document.getElementById('help').textContent='Clicker-Modus: '+MODES[mode]+' · → / ← Schritt · Pfeil-Buttons = ganze Folie · M = Modus · B = schwarz · F5 = Vollbild';
+}
+function goSlide(i,full){if(i<0||i>=slides.length)return;cur=i;step=full?maxes[i]:0;render();}
+function fwd(){ if(mode===2){goSlide(cur+1,true);return;} if(step<maxes[cur]){step++;render();} else goSlide(cur+1,false); }
+function back(){ if(mode===2){goSlide(cur-1,true);return;} if(step>0){step--;render();} else goSlide(cur-1,true); }
+window.__praesi={fwd:fwd,back:back,state:function(){return {cur:cur,step:step,max:maxes[cur],n:slides.length};}};
+function scale(){var s=Math.min(window.innerWidth/1280,window.innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+window.addEventListener('resize',scale);scale();
+var black=document.getElementById('black');
+function unblack(){if(black.style.display==='block'){black.style.display='none';return true;}return false;}
+function toggleFs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}catch(e){}}
+document.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='F5'){e.preventDefault();toggleFs();return;}
+  if(k==='b'||k==='B'||k==='w'||k==='W'||k==='.'){black.style.display=black.style.display==='block'?'none':'block';return;}
+  if(k==='m'||k==='M'){mode=(mode+1)%3;try{localStorage.setItem('praesi_clicker_mode',mode);}catch(err){}render();return;}
+  var f=['ArrowRight','PageDown','ArrowDown',' ','Enter'], b=['ArrowLeft','PageUp','ArrowUp','Backspace'];
+  if(f.indexOf(k)>=0){e.preventDefault();if(unblack())return;fwd();}
+  else if(b.indexOf(k)>=0){e.preventDefault();if(unblack())return;back();}
+});
+function btn(id,fn){var el=document.getElementById(id);el.addEventListener('click',function(e){e.stopPropagation();fn();el.blur();});}
+btn('prev',function(){goSlide(cur-1,true);});
+btn('next',function(){goSlide(cur+1,true);});
+btn('modeBtn',function(){mode=(mode+1)%3;try{localStorage.setItem('praesi_clicker_mode',mode);}catch(err){}render();});
+btn('fsBtn',toggleFs);
+black.addEventListener('click',function(e){e.stopPropagation();unblack();});
+var tx=null,ty=null,swiped=false;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;swiped=false;},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){swiped=true;goSlide(cur+(dx<0?1:-1),true);}tx=null;},{passive:true});
+document.addEventListener('click',function(e){
+  if(swiped){swiped=false;return;}
+  if(e.target.closest('button,a,audio,video,#ui'))return;
+  if(unblack())return;
+  if(e.clientX>window.innerWidth*0.3)fwd();else back();
+});
+render();
+})();
+</script>
+</body>
+</html>
