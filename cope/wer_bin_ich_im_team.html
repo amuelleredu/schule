@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer bin ich im Team?</title>
+<meta name="claude:search" content="Ein interaktives Teamrollen-Quiz auf Deutsch für Jugendliche, angelehnt an das Belbin-Modell. Man verteilt bei 14 Fragen je 5 Punkte auf sechs Antworten zu Alltagssituationen wie Gruppenreferat, Lerngruppe, Turnunterricht oder Klassenfest und bekommt am Ende eine von sechs positiven Teamrollen mit Profil. Danach folgen drei Fragen zum Nachdenken und Hinweise für Lehrkräfte. Bunte Rollen-Abzeichen, eine Frage pro Bildschirm, für Handy gemacht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for 15-year-olds: confident, warm, not childish
+   IDEA a team line-up card: six role badges like jersey patches
+   PICTURE the six badges as a ring; at the end your own badge drawn large with bars for all six
+   COLOUR white / deep ink-green ground, coral lead, six role colours as accents
+   TYPE Familjen Grotesk for titles + Inter for text
+   LAYOUT one column, one question per screen; phone first, centred card up to 680px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1f22);--ink:light-dark(#10201f,#eef5f3);--soft:light-dark(#5b6b69,#a9bcb8);--line:light-dark(#dbe4e2,#24403f);--panel:light-dark(#f3f7f6,#132b2e);--lead:#ff5a36;--band:light-dark(#0e3b43,#081719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.top{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:680px;margin:0 auto}
+.top h1{font-size:clamp(34px,6vw,50px)}
+.top p{color:#cfe3df;margin:10px 0 0;max-width:34em}
+.ring{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:22px}
+.badge{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(18px,4vw,26px)/1 "Familjen Grotesk",sans-serif;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.25)}
+main{padding:clamp(20px,4vw,40px) max(5vw,16px) 48px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,30px)}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--lead);transition:width .3s}
+.q{font-size:clamp(22px,4.4vw,28px);margin-bottom:6px}
+.sit{color:var(--soft);margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:stretch;border:2px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.opt:hover{border-color:var(--soft)}
+.opt.on{border-color:var(--lead);background:color-mix(in srgb,var(--lead) 10%,var(--bg))}
+.add{flex:1;display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:56px;padding:12px 14px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.add:disabled{cursor:default}
+.add>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:14px}
+.opt.on .add>b{background:var(--lead);color:#fff}
+.add>span{flex:1}
+.dots{display:block;margin-top:6px;letter-spacing:3px;font-size:13px;color:var(--line)}
+.dots i{font-style:normal}
+.dots i.f{color:var(--lead)}
+.minus{flex:none;width:52px;border:0;border-left:2px solid var(--line);background:transparent;color:var(--ink);font:600 26px/1 Inter,sans-serif;cursor:pointer}
+.opt.on .minus{border-left-color:color-mix(in srgb,var(--lead) 40%,var(--line))}
+.minus[hidden]{display:none}
+.add:focus-visible,.minus:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--lead);outline-offset:-3px}
+.pts{position:sticky;bottom:0;margin-top:16px;padding:10px 14px;border-radius:12px;background:var(--line);color:var(--ink);font-weight:600;text-align:center}
+.pts.ok{background:#14a37f;color:#fff}
+.pts.over{background:var(--lead);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.go{background:var(--lead);border-color:var(--lead);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.hero .badge{width:clamp(96px,22vw,140px);font-size:clamp(40px,9vw,60px)}
+.hero h2{font-size:clamp(30px,6vw,44px)}
+.hero p{margin:6px 0 0;color:var(--soft)}
+.rows{display:grid;gap:8px;margin:24px 0 6px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:7px}
+.prof{margin-top:22px}
+.prof h3{font-size:22px;margin:0 0 8px}
+.prof dl{margin:0;display:grid;gap:10px}
+.prof dt{font-weight:600}
+.prof dd{margin:2px 0 0}
+details.role{border-top:1px solid var(--line);padding:4px 0}
+details.role summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:600}
+details.role summary .badge{width:30px;font-size:15px}
+details.role .prof{margin:4px 0 14px 40px}
+.sec{margin-top:36px}
+.sec h2{font-size:clamp(24px,4.5vw,30px);margin-bottom:8px}
+.sec>p{color:var(--soft);margin:0 0 14px}
+.refl{margin:0;padding-left:1.4em;display:grid;gap:12px;font:600 clamp(18px,3.6vw,21px)/1.3 "Familjen Grotesk",Inter,sans-serif}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+details.teach{margin-top:40px;border:1px dashed var(--line);border-radius:14px;padding:4px 16px}
+details.teach summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:nth-child(2){white-space:nowrap}
+.hide{display:none}
+@media(max-width:520px){.hero{grid-template-columns:1fr;justify-items:start}.row{grid-template-columns:7.5em minmax(0,1fr) 1.6em;font-size:14px}details.role .prof{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Wer bin ich im Team?</h1>
+<p>14 kurze Fragen, 6 Rollen. Jede Rolle ist wichtig, und gute Teams brauchen alle. Es gibt keine falschen Antworten. Dein Ergebnis bleibt auf deinem Gerät.</p>
+<div class="ring" id="ring" aria-hidden="true"></div>
+</div></header>
+
+<main><div class="wrap">
+<section id="start" class="card">
+<h2 class="q">So geht's</h2>
+<p class="sit">Stell dir jede Situation kurz vor. Pro Frage verteilst du <b>5 Punkte</b> auf die Antworten, je nachdem, wie gut sie zu dir passen. Du kannst alle 5 Punkte einer Antwort geben oder sie aufteilen, zum Beispiel 3 und 2. Jedes Antippen gibt einer Antwort einen Punkt, mit dem Minus nimmst du einen zurück. Nicht lange überlegen: Das erste Bauchgefühl ist meistens das ehrlichste. Dauer: etwa 10 Minuten.</p>
+<button class="btn go" id="begin">Los geht's</button>
+</section>
+
+<section id="quiz" class="card hide" aria-live="polite">
+<div class="meta"><span id="count"></span><span id="tag"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<h2 class="q" id="qtext"></h2>
+<p class="sit" id="qsit"></p>
+<div class="opts" id="opts"></div>
+<div class="pts" id="pts" aria-live="polite"></div>
+<div class="nav"><button class="btn" id="back">Zurück</button><button class="btn go" id="next" disabled>Weiter</button></div>
+</section>
+
+<section id="result" class="hide">
+<div class="card">
+<div class="hero"><div class="badge" id="rbadge"></div><div><p id="rpre">Deine Hauptrolle</p><h2 id="rname"></h2><p id="rsub"></p></div></div>
+<div class="rows" id="rows"></div>
+<p class="note">Die meisten Menschen haben zwei oder drei starke Rollen. Das macht dich flexibel. Wenn sich ein anderes Profil richtiger anfühlt, darfst du dich auch dafür entscheiden.</p>
+<div class="prof" id="rprof"></div>
+</div>
+
+<div class="sec">
+<h2>Alle sechs Rollen</h2>
+<p>Ein Team ist dann stark, wenn diese Rollen zusammenkommen. Schau dir auch die anderen an.</p>
+<div id="all"></div>
+</div>
+
+<div class="sec">
+<h2>Nur für dich: drei Fragen</h2>
+<p>Denk in Ruhe über diese Fragen nach. Du musst nichts aufschreiben und niemandem etwas sagen.</p>
+<ol class="refl"><li>Was bringe ich in ein Team ein?</li><li>Was fällt mir in Gruppen manchmal schwer?</li><li>Was hilft mir, gut mit anderen zusammenzuarbeiten?</li></ol>
+<div class="nav"><button class="btn" id="again">Quiz neu starten</button></div>
+</div>
+</section>
+
+<details class="teach">
+<summary>Für Lehrkräfte: Ablauf und Hinweise</summary>
+<p>Dauer 35 bis 40 Minuten. Pro Frage verteilen die Schüler:innen 5 Punkte auf die Antworten, so entstehen differenziertere Ergebnisse. Angelehnt an das Teamrollen-Modell von Belbin, aber kein wissenschaftlicher Test: Es geht um Selbstreflexion, nicht um Etiketten. Botschaft: Jede Rolle ist wertvoll, und ein gutes Team braucht unterschiedliche Menschen.</p>
+<div class="scroll"><table>
+<thead><tr><th>Phase</th><th>Zeit</th><th>Was passiert</th></tr></thead>
+<tbody>
+<tr><td>Einstieg</td><td>3 Min.</td><td>„Heute gibt es einen kleinen Test über euch selbst. Keine Note, niemand sieht eure Ergebnisse, es gibt keine falschen Antworten.“ Link oder QR-Code teilen.</td></tr>
+<tr><td>Quiz</td><td>8–10 Min.</td><td>Alle klicken sich alleine durch.</td></tr>
+<tr><td>Rollenprofile</td><td>5 Min.</td><td>Eigenes Profil und die anderen fünf lesen.</td></tr>
+<tr><td>Reflexion</td><td>7 Min.</td><td>Über die drei Fragen still nachdenken. Nichts aufschreiben, nichts teilen.</td></tr>
+<tr><td>Abschluss</td><td>7–10 Min.</td><td>Tafelfrage „Was braucht ein gutes Team?“</td></tr>
+</tbody></table></div>
+<p><b>Abschluss an der Tafel:</b> „Was braucht ein gutes Team?“ anschreiben und Zurufe sammeln (Ideen, Planung, Zuverlässigkeit, Spaß, Zusammenhalt, Genauigkeit …). Optional und anonym: Alle schreiben ihre Hauptrolle ohne Namen auf einen Zettel, du machst eine Strichliste der sechs Rollen. Dann: „Alle Rollen sind bei uns vertreten. Genau das braucht ein gutes Team.“ Ist eine Rolle selten: „Wer kann sich vorstellen, diese Rolle öfter mal zu übernehmen?“ Schlusssatz: „Ein Team wird stark, wenn jede:r einbringt, was sie oder er gut kann, und die anderen das schätzen.“</p>
+<p><b>Hinweise:</b> Ergebnisse bleiben privat, die Seite speichert und sendet nichts. Teilen ist freiwillig, niemand muss die eigene Rolle nennen. Wer ohne Handy ist, kann zu zweit auf einem Gerät arbeiten, wobei jede:r selbst antwortet, oder die Fragen vorgelesen bekommen und mitschreiben.</p>
+</details>
+</div></main>
+
+<script>
+{
+const R={
+I:{n:"Ideengeber:in",c:"#f2a900",s:"Du bringst frische Ideen ins Team.",st:"Du denkst gerne um die Ecke, bist kreativ und hast Einfälle, auf die sonst niemand kommt.",br:"Ohne dich würde ein Team immer dasselbe machen. Du sorgst dafür, dass etwas Neues und Besonderes entsteht.",tip:"Gute Ideen brauchen Leute, die sie umsetzen. Hör dir an, was andere aus deiner Idee machen würden, und bleib dran, bis sie Wirklichkeit wird."},
+O:{n:"Organisator:in",c:"#2f6fe0",s:"Du behältst den Überblick.",st:"Du planst gerne, denkst an Termine und weißt, wer was macht.",br:"Mit dir wird aus einem Durcheinander ein Plan. Alle wissen, woran sie sind, und nichts geht verloren.",tip:"Nicht alles lässt sich planen. Lass auch mal Raum für spontane Ideen, und gib Aufgaben ab, statt alles selbst zu koordinieren."},
+M:{n:"Macher:in",c:"#e8452c",s:"Du packst an.",st:"Du redest nicht lang, du fängst an. Du bist praktisch und zuverlässig.",br:"Ohne dich bliebe vieles bei der Planung stehen. Du sorgst dafür, dass am Ende wirklich etwas fertig ist.",tip:"Kurz innehalten lohnt sich: Frag die anderen, bevor du loslegst, dann zieht ihr alle an einem Strang."},
+E:{n:"Energiegeber:in",c:"#d6337a",s:"Du bringst das Team in Schwung.",st:"Du hast Ehrgeiz, Energie und steckst andere mit deiner Begeisterung an.",br:"Wenn es zäh wird, ziehst du die Gruppe mit. Mit dir erreicht ein Team mehr, als es sich selbst zugetraut hätte.",tip:"Nicht alle haben dein Tempo. Achte darauf, dass die anderen mitkommen, und gönn dem Team (und dir) auch mal eine Pause."},
+T:{n:"Teamgeist",c:"#14a37f",s:"Du hältst das Team zusammen.",st:"Du hörst zu, merkst, wie es anderen geht, und sorgst für ein gutes Miteinander.",br:"Bei dir fühlen sich alle wohl und trauen sich, mitzumachen. Das ist die Grundlage für jedes gute Team.",tip:"Deine eigene Meinung zählt genauso. Trau dich, sie zu sagen, auch wenn sie nicht allen gefällt."},
+A:{n:"Analytiker:in",c:"#6b4fd8",s:"Du hast den genauen Blick.",st:"Du denkst gründlich nach, prüfst Dinge und merkst, wenn etwas nicht stimmt.",br:"Du bewahrst das Team vor Fehlern und sorgst dafür, dass das Ergebnis Hand und Fuß hat.",tip:"Nicht alles muss perfekt sein. Sag auch, was dir an einer Idee gefällt, bevor du nach den Haken suchst."}
+};
+const K=Object.keys(R);
+const Q=[
+["Gruppenreferat","Ihr bekommt ein Referat über ein Thema eurer Wahl. Was machst du in der ersten Besprechung?",[["I","Ich werfe gleich ein paar ungewöhnliche Themen in die Runde."],["O","Ich frage, wer bis wann was übernimmt, und schreibe es auf."],["T","Ich schaue, dass alle zu Wort kommen und mit dem Thema happy sind."],["A","Ich überlege, welche Ideen wirklich machbar sind und wo es Haken gibt."],["E","Ich sorge dafür, dass wir nicht ewig reden, sondern heute noch starten."],["M","Ich schnappe mir den Laptop und fange schon mit der Recherche an."]]],
+["Wochenendausflug","Du planst mit Freund:innen einen Ausflug übers Wochenende. Was übernimmst du?",[["A","Ich vergleiche Zugverbindungen und Preise und finde die beste Option."],["O","Ich mache eine Liste: Wer bringt was mit, wann treffen wir uns?"],["I","Ich habe sofort ein Ziel im Kopf, an das noch niemand gedacht hat."],["T","Ich achte darauf, dass das Programm für alle passt, auch für die, die weniger sagen."],["M","Ich buche einfach, bevor die Plätze weg sind."],["E","Ich sorge für Vorfreude, wenn die Planung zäh wird."]]],
+["Klassenfest","Eure Klasse organisiert ein Fest. Wo findest du dich wieder?",[["M","Ich kümmere mich um Musik, Deko oder Essen. Hauptsache, ich kann anpacken."],["I","Ich habe ein Motto im Kopf, das das Fest besonders macht."],["O","Ich erstelle einen Plan mit Aufgaben und Uhrzeiten."],["A","Ich rechne nach, ob das Budget reicht."],["T","Ich schaue, dass sich alle wohlfühlen, auch die Stilleren."],["E","Ich motiviere die anderen mitzumachen, damit es ein richtig gutes Fest wird."]]],
+["Quiz in Gruppen","Im Unterricht gibt es ein Rätsel-Quiz, ihr spielt in Gruppen gegeneinander. Was machst du?",[["M","Ich lese sofort die erste Aufgabe und lege los."],["O","Ich teile die Aufgaben auf, damit wir schneller sind."],["I","Ich komme auf Lösungswege, an die sonst niemand denkt."],["A","Ich prüfe genau, ob eine Antwort wirklich stimmt, bevor wir sie abgeben."],["E","Ich behalte die Zeit im Blick und treibe alle an, wenn es knapp wird."],["T","Ich sorge dafür, dass alle mitreden und ihre Ideen einbringen können."]]],
+["Lerngruppe","Ihr lernt zu viert für eine Schularbeit. Wie bist du dabei?",[["I","Ich denke mir Eselsbrücken oder ein Lernspiel aus."],["A","Ich erkläre genau und merke, wo jemand etwas noch nicht verstanden hat."],["O","Ich mache einen Plan, welches Kapitel wir wann durchgehen."],["M","Ich fange einfach mit den ersten Übungen an."],["T","Ich sorge für gute Stimmung und dafür, dass niemand abgehängt wird."],["E","Ich motiviere die Gruppe: „Noch ein Kapitel, dann haben wir es!“"]]],
+["Turnunterricht","Beim Mannschaftsspiel im Turnen liegt dein Team knapp hinten. Was machst du?",[["E","Ich feuere alle an und glaube fest daran, dass wir noch aufholen."],["A","Ich überlege, was bei den anderen auffällt und wie wir reagieren können."],["I","Ich habe eine neue Idee, wie wir spielen könnten."],["T","Ich muntere die auf, die gerade enttäuscht sind."],["M","Ich gebe einfach alles und renne mehr."],["O","Ich sortiere kurz: Wer steht wo, was machen wir anders?"]]],
+["Plakat gestalten","Ihr gestaltet in der Gruppe ein Plakat für den Unterricht. Welche Aufgabe nimmst du?",[["T","Ich achte darauf, dass jede:r eine Aufgabe bekommt, die passt."],["M","Ich schneide, klebe und schreibe. Ich setze um."],["A","Ich schaue kritisch drüber: Ist alles verständlich und richtig?"],["I","Ich habe die Idee für die Gestaltung."],["E","Ich halte das Tempo hoch, damit wir rechtzeitig fertig werden."],["O","Ich teile ein, wer welchen Teil übernimmt."]]],
+["Geburtstagsüberraschung","Ihr plant eine Überraschung zum Geburtstag einer Freundin oder eines Freundes. Was übernimmst du?",[["M","Ich besorge das Geschenk oder backe den Kuchen."],["A","Ich überlege, was der Person wirklich gefällt und was wir uns leisten können."],["I","Ich habe eine originelle Idee für die Überraschung."],["O","Ich kläre, wer was mitbringt und wann wir uns treffen."],["T","Ich achte darauf, dass alle Freund:innen eingebunden sind."],["E","Ich sorge für Vorfreude und halte alle bei der Stange."]]],
+["Projektwoche","Ihr dürft euer eigenes Projekt wählen. Was ist dir am wichtigsten?",[["E","Etwas Ehrgeiziges, auf das wir am Ende richtig stolz sind."],["T","Ein Projekt, bei dem wir als Gruppe zusammenwachsen."],["O","Ein klares Ziel und ein Zeitplan, der aufgeht."],["I","Etwas, das es so noch nie gab."],["A","Etwas, das gut recherchiert ist und Hand und Fuß hat."],["M","Etwas Praktisches, das wir selbst bauen oder herstellen."]]],
+["Klassenzimmer","Ihr dürft euer Klassenzimmer neu gestalten. Wo hilfst du?",[["M","Ich räume, hänge auf und packe mit an."],["I","Ich habe eine Idee, wie der Raum richtig gemütlich wird."],["O","Ich mache einen Plan, wer was erledigt."],["A","Ich messe nach und überlege, was wirklich Platz hat."],["E","Ich begeistere die anderen, damit wir es schnell schaffen."],["T","Ich springe ein, wo gerade jemand Hilfe braucht."]]],
+["Wandertag","Der Weg ist länger als gedacht. Was tust du?",[["A","Ich checke Karte und App, um die beste Route zu finden."],["E","Ich motiviere die anderen: „Nur noch bis zur Hütte!“"],["M","Ich gehe einfach voran."],["T","Ich bleibe bei denen, die langsamer sind."],["I","Ich schlage vor, aus der Pause ein Spiel zu machen."],["O","Ich plane Pausen und teile den Proviant ein."]]],
+["Was andere sagen","Was sagen andere am ehesten über dich, wenn ihr zusammenarbeitet?",[["T","„Mit dir fühlt man sich wohl.“"],["A","„Du merkst Fehler, die alle anderen übersehen.“"],["E","„Du ziehst uns mit, wenn wir müde sind.“"],["I","„Mit dir wird es nie langweilig, du hast immer Ideen.“"],["M","„Du redest nicht lang, du machst.“"],["O","„Auf dich ist Verlass, du hast alles im Griff.“"]]],
+["Was dir wichtig ist","Woran hast du in einer Gruppenarbeit am wenigsten Freude?",[["O","Wenn niemand weiß, wer was macht."],["E","Wenn alle nur das Nötigste tun."],["I","Wenn alles vorgegeben ist und kein Platz für neue Ideen bleibt."],["A","Wenn schlampig gearbeitet wird und niemand nachprüft."],["T","Wenn jede:r nur für sich arbeitet."],["M","Wenn ewig diskutiert wird, statt anzufangen."]]],
+["Geschafft!","Ein Projekt ist richtig gut gelaufen. Worauf bist du am stolzesten?",[["A","Dass das Ergebnis durchdacht und fehlerfrei war."],["T","Dass wir es gemeinsam geschafft haben und alle dabei waren."],["M","Auf das fertige Ergebnis, das wir selbst gemacht haben."],["O","Dass alles wie geplant geklappt hat."],["I","Auf die originelle Idee dahinter."],["E","Dass wir mehr erreicht haben, als wir uns zugetraut hätten."]]]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=()=>Q.map(()=>[0,0,0,0,0,0]);
+const sum=x=>x.reduce((s,n)=>s+n,0);
+let st={i:0,a:blank(),v:"start"};
+const badge=k=>`<div class="badge" style="background:${R[k].c}">${k}</div>`;
+$("ring").innerHTML=K.map(badge).join("");
+const prof=k=>`<dl><div><dt>Deine Stärke</dt><dd>${R[k].st}</dd></div><div><dt>Was du ins Team bringst</dt><dd>${R[k].br}</dd></div><div><dt>Kleiner Tipp zum Wachsen</dt><dd>${R[k].tip}</dd></div></dl>`;
+function show(v){st.v=v;for(const s of ["start","quiz","result"])$(s).classList.toggle("hide",s!==v)}
+function renderQ(){
+const q=Q[st.i];
+$("count").textContent=`Frage ${st.i+1} von ${Q.length}`;
+$("tag").textContent=q[0];
+$("prog").style.width=`${(st.i)/Q.length*100}%`;
+$("qtext").textContent=q[1];
+$("qsit").textContent="Verteile 5 Punkte: Tippe auf eine Antwort, um ihr einen Punkt zu geben.";
+const pa=st.a[st.i],used=sum(pa),left=5-used;
+$("opts").innerHTML=q[2].map((o,j)=>`<div class="opt${pa[j]?" on":""}"><button class="add" data-j="${j}" ${left?"":"aria-disabled=\"true\""} aria-label="${esc(o[1])}: ${pa[j]} Punkte. Antippen für einen Punkt mehr."><b>${"abcdef"[j]}</b><span>${esc(o[1])}<span class="dots" aria-hidden="true">${[0,1,2,3,4].map(n=>`<i class="${n<pa[j]?"f":""}">●</i>`).join("")}</span></span></button><button class="minus" data-m="${j}" aria-label="Einen Punkt wegnehmen" ${pa[j]?"":"hidden"}>−</button></div>`).join("");
+const pt=$("pts");pt.className="pts"+(left===0?" ok":"");
+pt.textContent=left===0?"5 von 5 Punkten vergeben. Weiter geht's!":`${used} von 5 Punkten vergeben, noch ${left} ${left===1?"Punkt":"Punkte"} zu verteilen`;
+$("back").disabled=st.i===0;
+$("next").disabled=left!==0;
+$("next").textContent=st.i===Q.length-1?"Ergebnis zeigen":"Weiter";
+}
+function renderR(){
+const sc=Object.fromEntries(K.map(k=>[k,0]));
+st.a.forEach((pa,i)=>pa.forEach((n,j)=>{sc[Q[i][2][j][0]]+=n}));
+const ord=[...K].sort((x,y)=>sc[y]-sc[x]);
+const top=ord.filter(k=>sc[k]===sc[ord[0]]);
+const main=top[0];
+const second=top.length>1?top[1]:ord[1];
+$("rbadge").outerHTML=`<div class="badge" id="rbadge" style="background:${R[main].c}">${main}</div>`;
+$("rpre").textContent=top.length>1?"Du hast zwei gleich starke Hauptrollen":"Deine Hauptrolle";
+$("rname").textContent=top.length>1?`${R[top[0]].n} und ${R[top[1]].n}`:R[main].n;
+$("rsub").textContent=top.length>1?`${R[top[0]].s} ${R[top[1]].s}`:`${R[main].s} Deine zweite Stärke: ${R[second].n}.`;
+const mx=Math.max(1,sc[ord[0]]);
+$("rows").innerHTML=ord.map(k=>`<div class="row"><span>${R[k].n}</span><div class="track"><i style="width:${sc[k]/mx*100}%;background:${R[k].c}"></i></div><span>${sc[k]}</span></div>`).join("");
+$("rprof").innerHTML=`<h3>${R[main].n}</h3>${prof(main)}`;
+$("all").innerHTML=K.map(k=>`<details class="role"${k===main?"":""}><summary>${badge(k)}<span>${R[k].n}: ${R[k].s}</span></summary><div class="prof">${prof(k)}</div></details>`).join("");
+}
+function go(){if(st.v==="quiz")renderQ();if(st.v==="result")renderR();show(st.v)}
+$("begin").onclick=()=>{st.v="quiz";st.i=0;go();$("quiz").scrollIntoView({block:"start"})};
+let flash=0;
+function full(){const pt=$("pts");pt.className="pts over";pt.textContent="Alle 5 Punkte sind vergeben. Nimm mit − einen Punkt weg, um umzuverteilen.";clearTimeout(flash);flash=setTimeout(renderQ,2200)}
+function addPt(j){const pa=st.a[st.i];if(sum(pa)>=5){full();return}pa[j]++;renderQ();const b=document.querySelector(`.add[data-j="${j}"]`);if(b)b.focus()}
+function subPt(j){const pa=st.a[st.i];if(pa[j]>0)pa[j]--;renderQ();const b=document.querySelector(pa[j]?`.minus[data-m="${j}"]`:`.add[data-j="${j}"]`);if(b)b.focus()}
+$("opts").onclick=e=>{const m=e.target.closest(".minus");if(m){subPt(+m.dataset.m);return}const b=e.target.closest(".add");if(b)addPt(+b.dataset.j)};
+$("next").onclick=()=>{if(sum(st.a[st.i])!==5)return;if(st.i<Q.length-1){st.i++;renderQ();$("quiz").scrollIntoView({block:"start"})}else{st.v="result";go();window.scrollTo({top:0})}};
+$("back").onclick=()=>{if(st.i>0){st.i--;renderQ()}};
+$("again").onclick=()=>{st={i:0,a:blank(),v:"start"};go();window.scrollTo({top:0})};
+document.addEventListener("keydown",e=>{if(st.v!=="quiz"||/TEXTAREA|INPUT/.test(e.target.tagName))return;const n="abcdef123456".indexOf(e.key);if(n>=0){addPt(n%6)}else if(e.key==="Enter"&&sum(st.a[st.i])===5&&e.target.tagName!=="BUTTON")$("next").click()});
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&Array.isArray(d.a)&&d.a.length===Q.length&&d.a.every(Array.isArray))st=d;go()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
