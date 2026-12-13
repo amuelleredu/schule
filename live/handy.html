@@ -19,6 +19,11 @@ input { font: inherit; }
 #pDot.up { background: #2e7d32; }
 #pDot.down { background: #d32f2f; }
 #pNr { font-size: 16px; color: #666; }
+#pTimer { margin-left: auto; font-size: 30px; font-weight: 800; min-width: 44px; text-align: right; }
+#pTimer.low { color: #d32f2f; }
+#pTimer:not(.hidden) + #pDot { margin-left: 8px; }
+.psent { text-align: center; font-size: 17px; color: #1b6b2a; font-weight: 700; }
+.pskip.sel { border-color: #1d1d1d; color: #1d1d1d; background: #e9e9e6; }
 #pMain { flex: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 14px; }
 #pMain h1 { font-size: 24px; line-height: 1.2; }
 .hint { font-size: 16px; color: #555; margin-top: -4px; }
@@ -31,8 +36,6 @@ input { font: inherit; }
 .popts { display: flex; flex-direction: column; gap: 9px; }
 .popt { display: flex; align-items: center; gap: 14px; min-height: 58px; border-radius: 14px; background: #fff; border: 3px solid transparent; font-size: 19px; font-weight: 600; text-align: left; padding: 5px 12px 5px 5px; }
 .popt .let { width: 46px; height: 46px; flex: none; border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; }
-.popt.multi .let { background: #fff !important; border: 3px solid #1d1d1d; color: #1d1d1d; }
-.popt.multi.sel .let { background: #1d1d1d !important; color: #fff; }
 .popts.compact .popt { min-height: 48px; font-size: 18px; }
 .popts.compact .popt .let { width: 38px; height: 38px; font-size: 19px; }
 .popt.sel { border-color: #1d1d1d; background: #e9e9e6; }
@@ -56,7 +59,7 @@ input { font: inherit; }
 </head>
 <body>
 <div id="phone">
-  <div id="pTop"><div id="pName" class="hidden"></div><span id="pNr"></span><span id="pDot" title="Verbindung"></span></div>
+  <div id="pTop"><div id="pName" class="hidden"></div><span id="pNr"></span><span id="pTimer" class="hidden"></span><span id="pDot" title="Verbindung"></span></div>
   <div id="pMain"><div class="pmsg">Verbinde …</div></div>
 </div>
 <script>
@@ -2420,10 +2423,11 @@ function ref(p) { return db.ref("live/" + R + (p ? "/" + p : "")); }
 
 var me = lsGet(LS_PHONE);
 if (!me || me.room !== R) { me = { room: R, pid: rand(8), typed: "" }; lsSet(LS_PHONE, me); }
-var name = null, rej = null, waitingOk = false, st = null, myAns = null, ansK = null, ansRef = null, roomGone = false, lastView = "";
+var name = null, rej = null, waitingOk = false, st = null, myAns = null, ansK = null, ansRef = null, roomGone = false, lastView = "", myRes = null, offset = 0;
 var draft = {};
 
 db.ref(".info/connected").on("value", function (s) { $("pDot").className = s.val() ? "up" : "down"; });
+db.ref(".info/serverTimeOffset").on("value", function (s) { offset = s.val() || 0; });
 ref("created").on("value", function (s) { roomGone = !s.exists(); draw(); });
 ref("ok/" + me.pid).on("value", function (s) {
   name = s.val(); waitingOk = false;
@@ -2431,9 +2435,10 @@ ref("ok/" + me.pid).on("value", function (s) {
   reportVis(); draw();
 });
 ref("rej/" + me.pid).on("value", function (s) { rej = s.val(); if (rej) waitingOk = false; draw(); });
+ref("res/" + me.pid).on("value", function (s) { myRes = s.val(); draw(); });
 ref("st").on("value", function (s) {
   st = s.val();
-  var k = st && st.k;
+  var k = st && (st.rk || st.k);
   if (k !== ansK) {
     if (ansRef) ansRef.off(); ansK = k; myAns = null;
     if (k && /^q\d+$/.test(k)) { ansRef = ref("ans/" + k + "/" + me.pid); ansRef.on("value", function (a) { myAns = a.val(); draw(); }); }
@@ -2450,15 +2455,26 @@ function reportVis() {
 }
 document.addEventListener("visibilitychange", reportVis);
 
+// Timer
+setInterval(function () {
+  var el = $("pTimer");
+  if (!st || !st.te || st.ph !== "open") { el.classList.add("hidden"); return; }
+  var left = Math.max(0, Math.ceil((st.te - (Date.now() + offset)) / 1000));
+  el.textContent = left; el.classList.remove("hidden"); el.classList.toggle("low", left <= 5);
+}, 250);
+
 function view(id, fn) { if (lastView === id) return; lastView = id; fn(); }
 function draw() {
-  $("pNr").textContent = st && st.q ? "Frage " + st.n + " / " + st.of : "";
+  $("pNr").textContent = st && st.q ? (st.ph === "review" ? "Auflösung " : "Frage ") + st.n + " / " + st.of : "";
   if (roomGone && !name) return view("gone", function () { msg("", "Diese Stunde ist nicht (mehr) aktiv."); });
   if (!name) return drawLogin();
   if (st && st.v > VERSION) return view("old", function () { msg("", "Bitte diese Seite neu laden."); });
   if (!st || st.ph === "lobby") return view("lobby", function () { msg("✓", "Angemeldet." + (st && st.t ? "<br><b>" + esc(st.t) + "</b>" : "")); });
   if (st.ph === "info") return view("info", function () { msg("", "Schau nach vorne."); });
-  if (st.ph === "end") return view("end", function () { msg("", "<b>Danke!</b><br>Die Stunde ist beendet."); });
+  if (st.ph === "end") return view("end|" + myRes, function () {
+    var r = typeof myRes === "string" && /^\d+\/\d+$/.test(myRes) ? myRes.split("/") : null;
+    msg("", "<b>Danke für die Mitarbeit!</b>" + (r ? '<br><br>' + r[0] + ' von ' + r[1] + ' Fragen richtig beantwortet.' : ""));
+  });
   if (st.q) drawQuestion();
 }
 
@@ -2487,93 +2503,87 @@ function solText(q, sol) {
   if (q.type === "multi") return sol.map(function (i) { return esc(q.opts[i]); }).join(", ");
   return fmtNum(sol) + (q.unit ? " " + esc(q.unit) : "");
 }
+function verdict(q, sol) {
+  if (sol == null) return "";
+  if (myAns == null || myAns === -1) return '<div style="font-size:21px">Richtige Antwort: <b>' + solText(q, sol) + '</b></div>';
+  if (q.type === "choice") return myAns === sol ? '<div class="pright" style="font-size:26px">Richtig ✓</div>' : '<div class="pwrong" style="font-size:21px">Leider falsch. Richtig: ' + solText(q, sol) + '</div>';
+  if (q.type === "multi") return multiList(myAns).sort().join(",") === sol.slice().sort().join(",") ? '<div class="pright" style="font-size:26px">Richtig ✓</div>' : '<div class="pwrong" style="font-size:21px">Nicht ganz. Richtig: ' + solText(q, sol) + '</div>';
+  return '<div style="font-size:21px">Richtige Antwort: <b>' + solText(q, sol) + '</b> (Abstand: ' + fmtNum(Math.abs(myAns - sol)) + ')</div>';
+}
+var SENT = '<div class="psent">Gesendet ✓ · änderbar, bis die Abgabe schließt</div>';
 function drawQuestion() {
-  var q = st.q, k = st.k, ph = st.ph, sol = st.sol;
-  var id = k + "|" + ph + "|" + JSON.stringify(myAns) + "|" + JSON.stringify(sol);
+  var q = st.q, k = st.rk || st.k, ph = st.ph, sol = st.sol, dk = k + "|" + (st.r || 0);
+  var id = k + "|" + ph + "|" + JSON.stringify(myAns) + "|" + JSON.stringify(sol) + "|" + (st.r || 0);
   if (lastView === id) return; lastView = id;
-  var head = '<h1>' + esc(q.text) + '</h1>' + (q.hint && ph === "open" && myAns == null ? '<div class="hint">' + esc(q.hint) + '</div>' : "");
-  if (myAns != null) {
-    var res = "";
-    if (ph === "reveal" && sol != null && myAns !== -1) {
-      if (q.type === "choice") res = myAns === sol ? '<div class="pright" style="font-size:26px">Richtig ✓</div>' : '<div class="pwrong" style="font-size:21px">Leider falsch. Richtig: ' + solText(q, sol) + '</div>';
-      else if (q.type === "multi") {
-        var mine = multiList(myAns).sort().join(","), right = sol.slice().sort().join(",");
-        res = mine === right ? '<div class="pright" style="font-size:26px">Richtig ✓</div>' : '<div class="pwrong" style="font-size:21px">Nicht ganz. Richtig: ' + solText(q, sol) + '</div>';
-      } else if (q.type === "slider") res = '<div style="font-size:21px">Richtige Antwort: <b>' + solText(q, sol) + '</b> (Abstand: ' + fmtNum(Math.abs(myAns - sol)) + ')</div>';
-    } else if (ph === "reveal" && sol != null) res = '<div style="font-size:21px">Richtige Antwort: <b>' + solText(q, sol) + '</b></div>';
-    main.innerHTML = head + '<div class="pmsg" style="flex:0;padding-top:16px"><div class="big">✓</div><div>' + (q.type === "done" ? "Als fertig gemeldet" : "Gesendet") + '</div></div>' +
-      (q.type === "done" ? "" : '<div class="pmine">Deine Antwort: ' + esc(answerText(q, myAns)) + '</div>') + res;
-    return;
-  }
+  var head = '<h1>' + esc(q.text) + '</h1>' + (q.hint && ph === "open" ? '<div class="hint">' + esc(q.hint) + '</div>' : "");
   if (ph !== "open") {
-    main.innerHTML = head + '<div class="pmsg" style="flex:0;padding-top:30px"><div>Die Abgabe ist geschlossen.</div></div>' +
-      (ph === "reveal" && sol != null ? '<div style="font-size:21px">Richtige Antwort: <b>' + solText(q, sol) + '</b></div>' : "");
+    var mine = myAns == null ? '<div class="pmine">Keine Antwort abgegeben</div>' : '<div class="pmine">Deine Antwort: ' + esc(answerText(q, myAns)) + '</div>';
+    var top = ph === "review" ? "" : '<div class="pmsg" style="flex:0;padding-top:16px"><div>Die Abgabe ist geschlossen.</div></div>';
+    main.innerHTML = head + top + (q.type === "done" ? "" : mine) + (ph === "reveal" || ph === "review" ? verdict(q, sol) : "");
     return;
   }
-  var d = draft[k], skip = q.skip ? '<button class="pskip" id="skBtn">Keine Angabe</button>' : "";
+  var sent = myAns != null, skipSel = myAns === -1;
+  var skip = q.skip ? '<button class="pskip' + (skipSel ? " sel" : "") + '" id="skBtn">Keine Angabe</button>' : "";
   if (q.type === "choice") {
-    main.innerHTML = head + '<div class="popts' + (q.opts.length > 6 ? " compact" : "") + '">' + q.opts.map(function (o, i) {
-      return '<button class="popt' + (d === i ? " sel" : "") + '" data-i="' + i + '"><span class="let" style="background:' + COLORS[i] + '">' + LETTERS[i] + '</span><span>' + esc(o) + '</span></button>';
-    }).join("") + '</div><button class="pbtn" id="sBtn"' + (d == null ? " disabled" : "") + '>Senden</button>' + skip;
-    main.querySelectorAll(".popt").forEach(function (b) {
-      b.onclick = function () { draft[k] = +b.getAttribute("data-i"); main.querySelectorAll(".popt").forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel"); $("sBtn").disabled = false; };
-    });
-    $("sBtn").onclick = function () { send(k, draft[k]); };
+    main.innerHTML = head + '<div class="popts' + (q.opts.length > 5 ? " compact" : "") + '">' + q.opts.map(function (o, i) {
+      return '<button class="popt' + (myAns === i ? " sel" : "") + '" data-i="' + i + '"><span class="let" style="background:' + COLORS[i] + '">' + (myAns === i ? "✓" : LETTERS[i]) + '</span><span>' + esc(o) + '</span></button>';
+    }).join("") + '</div>' + skip + (sent ? SENT : "");
+    main.querySelectorAll(".popt").forEach(function (b) { b.onclick = function () { var i = +b.getAttribute("data-i"); if (i !== myAns) send(k, i); }; });
   } else if (q.type === "multi") {
-    if (!d) d = draft[k] = [];
-    main.innerHTML = head + '<div class="popts' + (q.opts.length > 6 ? " compact" : "") + '">' + q.opts.map(function (o, i) {
-      return '<button class="popt multi' + (d.indexOf(i) >= 0 ? " sel" : "") + '" data-i="' + i + '"><span class="let">' + (d.indexOf(i) >= 0 ? "✓" : "") + '</span><span>' + esc(o) + '</span></button>';
-    }).join("") + '</div><button class="pbtn" id="sBtn"' + (d.length ? "" : " disabled") + '>Senden</button>' + skip;
+    if (!draft[dk]) draft[dk] = sent && myAns !== -1 ? multiList(myAns) : [];
+    var d = draft[dk];
+    main.innerHTML = head + '<div class="popts' + (q.opts.length > 5 ? " compact" : "") + '">' + q.opts.map(function (o, i) {
+      var on = d.indexOf(i) >= 0;
+      return '<button class="popt' + (on ? " sel" : "") + '" data-i="' + i + '"><span class="let" style="background:' + COLORS[i] + '">' + (on ? "✓" : LETTERS[i]) + '</span><span>' + esc(o) + '</span></button>';
+    }).join("") + '</div><button class="pbtn" id="sBtn"' + (d.length ? "" : " disabled") + '>' + (sent ? "Erneut senden" : "Senden") + '</button>' + skip + (sent ? SENT : "");
     main.querySelectorAll(".popt").forEach(function (b) {
       b.onclick = function () {
-        var i = +b.getAttribute("data-i"), p = draft[k].indexOf(i);
-        if (p >= 0) draft[k].splice(p, 1); else draft[k].push(i);
-        var on = draft[k].indexOf(i) >= 0; b.classList.toggle("sel", on); b.querySelector(".let").textContent = on ? "✓" : "";
-        $("sBtn").disabled = !draft[k].length;
+        var i = +b.getAttribute("data-i"), p = draft[dk].indexOf(i);
+        if (p >= 0) draft[dk].splice(p, 1); else draft[dk].push(i);
+        var on = draft[dk].indexOf(i) >= 0; b.classList.toggle("sel", on); b.querySelector(".let").textContent = on ? "✓" : LETTERS[i];
+        $("sBtn").disabled = !draft[dk].length;
       };
     });
-    $("sBtn").onclick = function () { if (draft[k].length) send(k, draft[k].slice().sort(function (a, b) { return a - b; }).join(",")); };
+    $("sBtn").onclick = function () { if (draft[dk].length) send(k, draft[dk].slice().sort(function (a, b) { return a - b; }).join(",")); };
   } else if (q.type === "slider") {
-    if (d == null) d = draft[k] = q.start != null ? q.start : q.min;
+    if (draft[dk] == null) draft[dk] = sent && myAns !== -1 ? myAns : (q.start != null ? q.start : q.min);
     var unit = q.unit ? " " + esc(q.unit) : "";
-    main.innerHTML = head + '<div class="pval" id="sVal">' + fmtNum(d) + unit + '</div>' +
-      '<input type="range" class="prange" id="sR" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + d + '">' +
+    main.innerHTML = head + '<div class="pval" id="sVal">' + fmtNum(draft[dk]) + unit + '</div>' +
+      '<input type="range" class="prange" id="sR" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + draft[dk] + '">' +
       '<div class="pends"><span>' + fmtNum(q.min) + '</span><span>' + fmtNum(q.max) + '</span></div>' +
       '<div class="psteps"><button id="sM">−</button><button id="sP">+</button></div>' +
-      '<button class="pbtn" id="sBtn">Senden</button>' + skip;
+      '<button class="pbtn" id="sBtn">' + (sent ? "Erneut senden" : "Senden") + '</button>' + skip + (sent ? SENT : "");
     var rg = $("sR");
-    var setV = function (v) { v = Math.max(q.min, Math.min(q.max, Math.round(v / q.step) * q.step)); v = Math.round(v * 100) / 100; draft[k] = v; rg.value = v; $("sVal").innerHTML = fmtNum(v) + unit; };
+    var setV = function (v) { v = Math.max(q.min, Math.min(q.max, Math.round(v / q.step) * q.step)); v = Math.round(v * 100) / 100; draft[dk] = v; rg.value = v; $("sVal").innerHTML = fmtNum(v) + unit; };
     rg.oninput = function () { setV(+rg.value); };
-    $("sM").onclick = function () { setV(draft[k] - q.step); };
-    $("sP").onclick = function () { setV(draft[k] + q.step); };
-    $("sBtn").onclick = function () { send(k, draft[k]); };
+    $("sM").onclick = function () { setV(draft[dk] - q.step); };
+    $("sP").onclick = function () { setV(draft[dk] + q.step); };
+    $("sBtn").onclick = function () { send(k, draft[dk]); };
   } else if (q.type === "rating") {
-    main.innerHTML = head + '<div class="prate">' + [1, 2, 3, 4, 5].map(function (v) { return '<button class="' + (d === v ? "sel" : "") + '" data-v="' + v + '">' + v + '</button>'; }).join("") + '</div>' +
-      '<div class="pends"><span>1 = ' + esc(q.lo) + '</span><span>5 = ' + esc(q.hi) + '</span></div>' +
-      '<button class="pbtn" id="sBtn"' + (d == null ? " disabled" : "") + '>Senden</button>' + skip;
-    main.querySelectorAll(".prate button").forEach(function (b) {
-      b.onclick = function () { draft[k] = +b.getAttribute("data-v"); main.querySelectorAll(".prate button").forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel"); $("sBtn").disabled = false; };
-    });
-    $("sBtn").onclick = function () { send(k, draft[k]); };
+    main.innerHTML = head + '<div class="prate">' + [1, 2, 3, 4, 5].map(function (v) { return '<button class="' + (myAns === v ? "sel" : "") + '" data-v="' + v + '">' + v + '</button>'; }).join("") + '</div>' +
+      '<div class="pends"><span>1 = ' + esc(q.lo) + '</span><span>5 = ' + esc(q.hi) + '</span></div>' + skip + (sent ? SENT : "");
+    main.querySelectorAll(".prate button").forEach(function (b) { b.onclick = function () { var v = +b.getAttribute("data-v"); if (v !== myAns) send(k, v); }; });
   } else if (q.type === "done") {
+    if (sent) { main.innerHTML = head + '<div class="pmsg" style="flex:0;padding-top:16px"><div class="big">✓</div><div>Als fertig gemeldet</div></div>'; return; }
     main.innerHTML = head + '<div class="pmsg" style="flex:0"><button class="pdone" id="sBtn">Fertig</button></div>';
     $("sBtn").onclick = function () { send(k, 1); };
   } else {
-    main.innerHTML = head + '<input class="pin" id="tIn" maxlength="' + (q.max || 30) + '" autocomplete="off" enterkeyhint="send" value="' + esc(d || "") + '">' +
-      '<button class="pbtn" id="sBtn">Senden</button>' + skip;
+    if (draft[dk] == null) draft[dk] = sent && myAns !== -1 ? String(myAns) : "";
+    main.innerHTML = head + '<input class="pin" id="tIn" maxlength="' + (q.max || 30) + '" autocomplete="off" enterkeyhint="send" value="' + esc(draft[dk]) + '">' +
+      '<button class="pbtn" id="sBtn">' + (sent ? "Erneut senden" : "Senden") + '</button>' + skip + (sent ? SENT : "");
     var ti = $("tIn");
-    ti.oninput = function () { draft[k] = ti.value; };
+    ti.oninput = function () { draft[dk] = ti.value; };
     var sendT = function () { var t = ti.value.trim().slice(0, q.max || 30); if (t) send(k, t); };
     $("sBtn").onclick = sendT; ti.onkeydown = function (e) { if (e.key === "Enter") sendT(); };
   }
-  var sk = $("skBtn"); if (sk) sk.onclick = function () { send(k, -1); };
+  var sk = $("skBtn"); if (sk) sk.onclick = function () { if (myAns !== -1) { if (q.type === "multi") draft[dk] = []; send(k, -1); } };
 }
 function send(k, v) {
-  if (v == null || v === "") return;
   var b = $("sBtn"); if (b) { b.disabled = true; b.textContent = "Wird gesendet …"; }
-  ref("ans/" + k + "/" + me.pid).set(v).catch(function () {
+  main.querySelectorAll(".popt, .prate button, .pskip").forEach(function (x) { x.disabled = true; });
+  ref("ans/" + k + "/" + me.pid).set(v).then(function () { lastView = ""; draw(); }, function () {
     lastView = ""; draw();
-    var b2 = $("sBtn"); if (b2 && st && st.ph === "open") b2.insertAdjacentHTML("afterend", '<div class="pwrong">Senden hat nicht geklappt. Bitte noch einmal.</div>');
+    if (st && st.ph === "open") main.insertAdjacentHTML("beforeend", '<div class="pwrong">Senden hat nicht geklappt. Bitte noch einmal.</div>');
   });
 }
 })();
