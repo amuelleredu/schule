@@ -55,6 +55,10 @@ input { font: inherit; }
 .pmine { background: #fff; border-radius: 12px; padding: 12px 16px; font-size: 19px; font-weight: 600; }
 .pright { color: #1b6b2a; font-weight: 800; }
 .pwrong { color: #b00020; font-weight: 800; }
+.plist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plist button { min-height: 54px; border-radius: 12px; background: #fff; border: 2px solid #1d1d1d; font-size: 19px; font-weight: 700; padding: 6px 8px; color: #1d1d1d; }
+.plist button:disabled { border-color: #ddd; color: #bbb; background: #f2f2f0; text-decoration: line-through; }
+.plink { background: transparent; border: none; color: #555; font-size: 17px; text-decoration: underline; padding: 10px; }
 </style>
 </head>
 <body>
@@ -2425,6 +2429,8 @@ var me = lsGet(LS_PHONE);
 if (!me || me.room !== R) { me = { room: R, pid: rand(8), typed: "" }; lsSet(LS_PHONE, me); }
 var name = null, rej = null, waitingOk = false, st = null, myAns = null, ansK = null, ansRef = null, roomGone = false, lastView = "", myRes = null, offset = 0;
 var draft = {};
+var nl = null, typing = false;
+ref("nl").on("value", function (s) { nl = s.val(); draw(); }, function () { nl = null; });
 
 db.ref(".info/connected").on("value", function (s) { $("pDot").className = s.val() ? "up" : "down"; });
 db.ref(".info/serverTimeOffset").on("value", function (s) { offset = s.val() || 0; });
@@ -2479,22 +2485,37 @@ function draw() {
   if (st.q) drawQuestion();
 }
 
+function nlNames() { if (!nl || !nl.n) return []; return Array.isArray(nl.n) ? nl.n : Object.keys(nl.n).sort(function (a, b) { return a - b; }).map(function (k) { return nl.n[k]; }); }
+function sendJoin(t) {
+  me.typed = t; lsSet(LS_PHONE, me); waitingOk = true; rej = null;
+  ref("rej/" + me.pid).remove();
+  ref("join/" + me.pid).set({ n: t, t: TS }).catch(function () { waitingOk = false; lastView = ""; draw(); });
+  lastView = ""; draw();
+}
 function drawLogin() {
-  view("login|" + (rej || "") + "|" + waitingOk, function () {
+  var names = nlNames();
+  if (names.length && !typing) {
+    var tk = (nl && nl.t) || {};
+    return view("list|" + (rej || "") + "|" + waitingOk + "|" + JSON.stringify(tk) + "|" + names.length, function () {
+      if (waitingOk) return msg("⏳", "Anmeldung wird geprüft …");
+      var info = rej === "taken" ? '<div class="pwrong">Dieser Name ist schon angemeldet. Bitte bei der Lehrkraft melden.</div>' : "";
+      main.innerHTML = '<h1>Tippe auf deinen Namen</h1>' + info + '<div class="plist">' + names.map(function (n, i) {
+        return '<button data-i="' + i + '"' + (tk[i] ? " disabled" : "") + '>' + esc(n) + '</button>'; }).join("") + '</div>' +
+        '<button class="plink" id="nMiss">Mein Name fehlt</button>';
+      main.querySelectorAll(".plist button").forEach(function (b) { b.onclick = function () { sendJoin(names[+b.getAttribute("data-i")]); }; });
+      $("nMiss").onclick = function () { typing = true; lastView = ""; draw(); };
+    });
+  }
+  view("login|" + (rej || "") + "|" + waitingOk + "|" + names.length, function () {
     if (waitingOk) return msg("⏳", "Anmeldung wird geprüft …");
     var info = rej === "taken" ? '<div class="pwrong">Dieser Name ist schon angemeldet. Bitte bei der Lehrkraft melden.</div>' :
                rej === "unknown" ? '<div class="pwrong">Diesen Namen gibt es in der Klassenliste nicht. Bitte so schreiben wie in der Klassenliste, oder bei der Lehrkraft melden.</div>' : "";
     main.innerHTML = '<h1>Dein Vorname</h1>' + info +
       '<input class="pin" id="nIn" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="' + esc(me.typed || "") + '">' +
       '<button class="pbtn" id="nBtn">Anmelden</button>';
+    if (names.length) { var bk = document.createElement("button"); bk.className = "plink"; bk.textContent = "Zurück zur Namensliste"; bk.onclick = function () { typing = false; lastView = ""; draw(); }; main.appendChild(bk); }
     var inp = $("nIn");
-    function go() {
-      var t = inp.value.trim(); if (!t) return;
-      me.typed = t; lsSet(LS_PHONE, me); waitingOk = true; rej = null;
-      ref("rej/" + me.pid).remove();
-      ref("join/" + me.pid).set({ n: t, t: TS }).catch(function () { waitingOk = false; lastView = ""; draw(); });
-      lastView = ""; draw();
-    }
+    function go() { var t = inp.value.trim(); if (!t) return; sendJoin(t); }
     $("nBtn").onclick = go; inp.onkeydown = function (e) { if (e.key === "Enter") go(); };
   });
 }
