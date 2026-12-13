@@ -27,7 +27,7 @@ const SH = 'shots/';
     const ctx = await browser.newContext({ ...(dev || devices['iPhone 13']) });
     const P = await ctx.newPage(); P.on('pageerror', e => errors.push('P ' + e.message));
     await P.goto(ORIGIN + '/live/handy.html?r=' + code + '&' + EMU);
-    await P.waitForSelector('#nIn'); await P.fill('#nIn', typed); await P.click('#nBtn');
+    await P.waitForSelector('#nIn, .plist'); if (await P.$('.plist')) { await P.click('#nMiss'); await P.waitForSelector('#nIn'); } await P.fill('#nIn', typed); await P.click('#nBtn');
     return P;
   }
   const pid = P => P.evaluate(() => JSON.parse(localStorage.getItem('liveHandy.v1')).pid);

@@ -2499,7 +2499,7 @@ function drawLogin() {
     return view("list|" + (rej || "") + "|" + waitingOk + "|" + JSON.stringify(tk) + "|" + names.length, function () {
       if (waitingOk) return msg("⏳", "Anmeldung wird geprüft …");
       var info = rej === "taken" ? '<div class="pwrong">Dieser Name ist schon angemeldet. Bitte bei der Lehrkraft melden.</div>' : "";
-      main.innerHTML = '<h1>Tippe auf deinen Namen</h1>' + info + '<div class="plist">' + names.map(function (n, i) {
+      main.innerHTML = '<h1>Eigenen Namen auswählen</h1>' + info + '<div class="plist">' + names.map(function (n, i) {
         return '<button data-i="' + i + '"' + (tk[i] ? " disabled" : "") + '>' + esc(n) + '</button>'; }).join("") + '</div>' +
         '<button class="plink" id="nMiss">Mein Name fehlt</button>';
       main.querySelectorAll(".plist button").forEach(function (b) { b.onclick = function () { sendJoin(names[+b.getAttribute("data-i")]); }; });

@@ -2996,7 +2996,7 @@ if (saved && saved.room) {
     S = saved; roomRef().remove(); S = null; lsDel(LS_SESSION); saved = null; $("resumeCard").classList.add("hidden");
   };
 }
-fetch(liveBase() + "klassen_liste.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+fetch(liveBase() + "klassen_liste.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
   listFile = j; $("listSrc").textContent = "Klassenliste gefunden. Passwort eingeben.";
 }).catch(function () {
   $("listSrc").textContent = "Keine Klassenliste online gefunden. Datei klassen_liste.json auswählen oder unten eine neue anlegen.";
@@ -3297,7 +3297,7 @@ function renderJoin(el) {
   if (!S) { el.innerHTML = '<h1>' + esc(TITLE) + '</h1>'; return; }
   if (!el.querySelector(".lobby")) {
     el.innerHTML = '<div class="lobby"><div class="qr">' + qrSvg(joinUrl()) + '</div><div><h1>' + esc(TITLE) + '</h1>' +
-      '<div class="how">QR-Code scannen.<br>Mit Vornamen einloggen (so wie auf Untis).<br><b>Bitte keine Spitznamen!</b></div>' +
+      '<div class="how">QR-Code scannen.<br>' + (S.free ? 'Mit Vornamen einloggen (so wie auf Untis).<br><b>Bitte keine Spitznamen!</b>' : '<b>Eigenen Namen auswählen.</b>') + '</div>' +
       '<div class="code">Code: <b>' + S.room + '</b></div><div class="joined" id="lobbyN"></div></div></div>';
   }
   el.querySelector("#lobbyN").innerHTML = activeCount() + (S.free ? ' <span>angemeldet</span>' : ' <span>von ' + S.names.length + ' angemeldet</span>');
