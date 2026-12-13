@@ -30,11 +30,7 @@ const EXPECT_LIST = process.argv[2] !== 'alt';
     await B.screenshot({ path: 'shots_list/p_liste_vergeben.png', fullPage: true });
     await B.click('.plist button:has-text("Kiki")'); await sleep(1200);
     check((await B.textContent('#pName')).trim() === 'Kiki', 'Zweites Handy: Kiki');
-    // C tippt Namen ein (Name fehlt)
-    await C.click('#nMiss'); await C.waitForSelector('#nIn');
-    check(!!(await C.$('.plink')), '„Zurück zur Namensliste“ vorhanden');
-    await C.fill('#nIn', 'Neue Schülerin'); await C.click('#nBtn'); await sleep(1200);
-    check((await C.textContent('#pMain')).includes('Klassenliste nicht'), 'Unbekannter Name: Hinweis, Lehrkraft kann zuordnen');
+    check(!(await C.$('#nIn')) && !(await C.$('#nMiss')) && (await C.textContent('#pMain')).includes('bei der Lehrkraft melden'), 'Kein Eintippen möglich, nur Hinweis „bei der Lehrkraft melden“');
     // Lehrkraft meldet Felix ab -> wieder frei
     await T.keyboard.press('l'); await sleep(300);
     await T.click('button[data-a="kick"][data-n="Felix"]'); await sleep(1500);

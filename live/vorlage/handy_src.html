@@ -58,6 +58,7 @@ input { font: inherit; }
 .plist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .plist button { min-height: 54px; border-radius: 12px; background: #fff; border: 2px solid #1d1d1d; font-size: 19px; font-weight: 700; padding: 6px 8px; color: #1d1d1d; }
 .plist button:disabled { border-color: #ddd; color: #bbb; background: #f2f2f0; text-decoration: line-through; }
+.pnote { text-align: center; font-size: 16px; color: #666; padding: 10px; }
 .plink { background: transparent; border: none; color: #555; font-size: 17px; text-decoration: underline; padding: 10px; }
 </style>
 </head>
@@ -183,9 +184,8 @@ function drawLogin() {
       var info = rej === "taken" ? '<div class="pwrong">Dieser Name ist schon angemeldet. Bitte bei der Lehrkraft melden.</div>' : "";
       main.innerHTML = '<h1>Eigenen Namen auswählen</h1>' + info + '<div class="plist">' + names.map(function (n, i) {
         return '<button data-i="' + i + '"' + (tk[i] ? " disabled" : "") + '>' + esc(n) + '</button>'; }).join("") + '</div>' +
-        '<button class="plink" id="nMiss">Mein Name fehlt</button>';
+        '<div class="pnote">Name fehlt oder falsch angetippt? Bitte bei der Lehrkraft melden.</div>';
       main.querySelectorAll(".plist button").forEach(function (b) { b.onclick = function () { sendJoin(names[+b.getAttribute("data-i")]); }; });
-      $("nMiss").onclick = function () { typing = true; lastView = ""; draw(); };
     });
   }
   view("login|" + (rej || "") + "|" + waitingOk + "|" + names.length, function () {
