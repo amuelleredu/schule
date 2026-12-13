@@ -149,6 +149,11 @@ th { background: #eee; }
     <div class="row"><button class="btn" id="resumeBtn">Fortsetzen</button><button class="btn2" id="discardBtn">Beenden und löschen</button></div>
   </div>
   <div class="card">
+    <div class="row" style="font-size:17px;gap:18px"><b>Lösungen:</b>
+      <label><input type="radio" name="mode" value="now" checked> sofort nach jeder Frage</label>
+      <label><input type="radio" name="mode" value="end"> gesammelt am Ende</label></div>
+  </div>
+  <div class="card">
     <h2>1. Klassenliste öffnen</h2>
     <div id="listSrc" class="muted">Suche Klassenliste …</div>
     <div class="row hidden" id="fileRow"><input type="file" id="listFile" accept=".json,application/json"></div>
@@ -157,11 +162,14 @@ th { background: #eee; }
   </div>
   <div id="classCard" class="card hidden">
     <h2>2. Klasse wählen</h2>
-    <div class="row" style="font-size:17px;gap:18px"><b>Lösungen:</b>
-      <label><input type="radio" name="mode" value="now" checked> sofort nach jeder Frage</label>
-      <label><input type="radio" name="mode" value="end"> gesammelt am Ende</label></div>
     <div class="row"><select class="field" id="classSel"></select><button class="btn" id="goBtn">Stunde starten</button></div>
     <div class="errbox" id="goErr"></div>
+  </div>
+  <div class="card">
+    <h2>Ohne Klassenliste</h2>
+    <div class="muted">Für neue Klassen: Jeder Vorname wird angenommen. Fantasienamen in der Lehrer-Ansicht (L) entfernen.</div>
+    <div class="row"><input class="field" id="freeKl" placeholder="Klasse, z. B. 1FSA" maxlength="20"><button class="btn" id="freeBtn">Ohne Klassenliste starten</button></div>
+    <div class="errbox" id="freeErr"></div>
   </div>
   <div class="card">
     <button class="btn2" id="offlineBtn" style="align-self:flex-start">Nur Präsentation zeigen (ohne Handys)</button>
@@ -3029,19 +3037,29 @@ $("goBtn").onclick = function () {
   if (!db) { $("goErr").textContent = "Die Seite konnte nicht vollständig laden."; return; }
   var c = $("classSel").value, names = (klassen[c] || []).slice();
   if (!names.length) { $("goErr").textContent = "Diese Klasse hat keine Namen."; return; }
+  createRoom(c, names, false, $("goBtn"), $("goErr"));
+};
+$("freeBtn").onclick = function () {
+  if (!db) { $("freeErr").textContent = "Die Seite konnte nicht vollständig laden."; return; }
+  var c = $("freeKl").value.trim();
+  if (!c) { $("freeErr").textContent = "Bitte die Klasse eingeben (für den Dateinamen der Auswertung)."; return; }
+  createRoom(c, [], true, $("freeBtn"), $("freeErr"));
+};
+$("freeKl").onkeydown = function (e) { if (e.key === "Enter") $("freeBtn").click(); };
+function createRoom(c, names, free, btn, errEl) {
   if (saved && saved.room) { if (!confirm("Die laufende Stunde wird dabei gelöscht. Weiter?")) return; S = saved; roomRef().remove(); }
-  $("goBtn").disabled = true;
+  btn.disabled = true;
   (function tryCreate(n) {
     var code = rand(4);
     db.ref("live/" + code + "/created").once("value").then(function (s) {
       if (s.exists() && n < 5) return tryCreate(n + 1);
-      S = { room: code, klasse: c, names: names, started: Date.now(), slide: 0, phase: {}, visited: {}, played: {},
+      S = { room: code, klasse: c, names: names, free: free, started: Date.now(), slide: 0, phase: {}, visited: {}, played: {},
             pid2name: {}, active: {}, probs: {}, answers: {}, hidden: {}, awayNow: {}, away: [], timer: {}, round: {},
             mode: (document.querySelector('input[name="mode"]:checked') || {}).value || "now" };
       return db.ref("live/" + code).set({ created: TS }).then(function () { lsSet(LS_SESSION, S); startShow(); });
-    }).catch(function (e) { $("goBtn").disabled = false; $("goErr").textContent = "Keine Verbindung zur Datenbank (" + (e && e.code || e) + ")."; });
+    }).catch(function (e) { btn.disabled = false; errEl.textContent = "Keine Verbindung zur Datenbank (" + (e && e.code || e) + ")."; });
   })(0);
-};
+}
 
 /* =====================================================================
    PRÄSENTATION
@@ -3224,14 +3242,24 @@ function publish() {
 function handleJoin(pid, j) {
   roomRef("join/" + pid).remove();
   if (!/^[A-Za-z0-9]{8}$/.test(pid)) return;
-  var typed = String(j.n || "").slice(0, 40), name = matchName(typed, S.names);
+  var typed = String(j.n || "").slice(0, 40), name = S.free ? freeName(typed) : matchName(typed, S.names);
   delete S.probs[pid];
   if (!name) { S.probs[pid] = { typed: typed, why: "unknown" }; roomRef("rej/" + pid).set("unknown"); }
   else if (S.active[name] && S.active[name] !== pid) { S.probs[pid] = { typed: typed, why: "taken", name: name }; roomRef("rej/" + pid).set("taken"); }
   else return admit(pid, name);
   save(); renderAll(); renderTeach();
 }
+function freeName(typed) {
+  var t = typed.replace(/\s+/g, " ").trim().slice(0, 25); if (!t) return null;
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  var ex = S.names.filter(function (n) { return n.toLowerCase() === t.toLowerCase(); })[0];
+  if (ex) return ex;
+  S.names.push(t); return t;
+}
+function freeAlt(name) { var i = 2; while (S.names.some(function (n) { return n.toLowerCase() === (name + " " + i).toLowerCase(); })) i++; return name + " " + i; }
+function removeName(name) { kick(name); S.names = S.names.filter(function (n) { return n !== name; }); save(); renderAll(); renderTeach(); }
 function admit(pid, name) {
+  if (S.free && S.names.indexOf(name) < 0) S.names.push(name);
   if (S.active[name] && S.active[name] !== pid) roomRef("ok/" + S.active[name]).remove();
   Object.keys(S.active).forEach(function (n) { if (S.active[n] === pid && n !== name) delete S.active[n]; });
   S.active[name] = pid; S.pid2name[pid] = name; delete S.probs[pid];
@@ -3265,7 +3293,7 @@ function renderJoin(el) {
       '<div class="how">QR-Code mit der Handy-Kamera scannen<br>und den eigenen Vornamen eingeben.</div>' +
       '<div class="code">Code: <b>' + S.room + '</b></div><div class="joined" id="lobbyN"></div></div></div>';
   }
-  el.querySelector("#lobbyN").innerHTML = activeCount() + ' <span>von ' + S.names.length + ' angemeldet</span>';
+  el.querySelector("#lobbyN").innerHTML = activeCount() + (S.free ? ' <span>angemeldet</span>' : ' <span>von ' + S.names.length + ' angemeldet</span>');
 }
 function renderLive() {
   var s = cur();
@@ -3375,11 +3403,11 @@ function renderTeach() {
   var T = $("teach"); if (!S || T.classList.contains("hidden")) return;
   if (document.activeElement && document.activeElement.tagName === "SELECT" && T.contains(document.activeElement)) { setTimeout(renderTeach, 1500); return; }
   var s = cur(), q = s.q, k = q && q.key, now = Date.now();
-  var h = '<div class="thead"><span class="t">' + esc(S.klasse) + ' · Code ' + S.room + ' · ' + activeCount() + '/' + S.names.length + ' angemeldet</span>' +
+  var h = '<div class="thead"><span class="t">' + esc(S.klasse) + ' · Code ' + S.room + ' · ' + activeCount() + (S.free ? '' : '/' + S.names.length) + ' angemeldet' + (S.free ? ' · ohne Klassenliste' : '') + '</span>' +
     '<button class="btn2" data-a="csv">Export (Excel/CSV)</button><button class="btn2" data-a="json">Export (JSON)</button>' +
     '<button class="btn2" data-a="end">Stunde beenden</button><button class="btn" data-a="close">Zurück (L)</button></div>';
   var missing = S.names.filter(function (nm) { return !S.active[nm]; });
-  if (missing.length) h += '<div class="box red"><b>Nicht angemeldet (' + missing.length + '):</b> ' + missing.map(esc).join(", ") + '</div>';
+  if (missing.length && !S.free) h += '<div class="box red"><b>Nicht angemeldet (' + missing.length + '):</b> ' + missing.map(esc).join(", ") + '</div>';
   if (q) {
     var noAns = S.names.filter(function (nm) { return S.active[nm] && ansOf(k, pidsOf(nm)) == null; });
     h += noAns.length ? '<div class="box yel"><b>Noch keine Antwort (' + noAns.length + '):</b> ' + noAns.map(esc).join(", ") + '</div>' : '<div class="box grn"><b>Alle Angemeldeten haben geantwortet.</b></div>';
@@ -3391,6 +3419,7 @@ function renderTeach() {
     h += '<h2>Anmeldeprobleme</h2>' + probs.map(function (pid) {
       var p = S.probs[pid];
       if (p.why === "taken") return '<div class="box yel">„' + esc(p.typed) + '“ → <b>' + esc(p.name) + '</b> ist schon auf einem anderen Handy angemeldet.' +
+        (S.free ? '<button class="btn2" data-a="alt" data-p="' + pid + '">Als „' + esc(freeAlt(p.name)) + '“ zulassen</button>' : '') +
         '<button class="btn2" data-a="take" data-p="' + pid + '">Neues Handy übernimmt ' + esc(p.name) + '</button><button class="btn2" data-a="drop" data-p="' + pid + '">Ignorieren</button></div>';
       return '<div class="box yel">Unbekannter Name: „<b>' + esc(p.typed) + '</b>“ <select data-sel="' + pid + '"><option value="">Name wählen …</option>' +
         missing.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join("") + '</select><button class="btn2" data-a="assign" data-p="' + pid + '">Zulassen</button><button class="btn2" data-a="drop" data-p="' + pid + '">Ignorieren</button></div>';
@@ -3408,7 +3437,7 @@ function renderTeach() {
     }
     h += '<tr><td><b>' + esc(nm) + '</b></td><td>' + (pid ? '<span class="ok">angemeldet</span>' : '<span class="miss">fehlt</span>') + '</td>' + (q ? '<td>' + now2 + '</td>' : '') +
       '<td>' + cnt + ' / ' + QUESTIONS.length + '</td><td class="' + (aw.n ? "away" : "") + '">' + (aw.n ? aw.n + "× · " + fmtNum(aw.min) + " Min." + (aw.inQ ? " · " + aw.inQ + "× bei offener Frage" : "") : "") + '</td>' +
-      '<td>' + (pid ? '<button class="btn2" data-a="kick" data-n="' + esc(nm) + '">abmelden</button>' : '') + '</td></tr>';
+      '<td>' + (pid ? '<button class="btn2" data-a="kick" data-n="' + esc(nm) + '">abmelden</button>' : '') + (S.free ? ' <button class="btn2" data-a="remove" data-n="' + esc(nm) + '">entfernen</button>' : '') + '</td></tr>';
   });
   h += '</table></div><h2>Verlauf</h2><div class="tblwrap">' + historyTable() + '</div>';
   T.innerHTML = h;
@@ -3420,6 +3449,8 @@ function renderTeach() {
     else if (a === "json") download(fileBase() + ".json", JSON.stringify(toJSON(), null, 1), "application/json");
     else if (a === "end") endLesson();
     else if (a === "take") admit(pid, S.probs[pid].name);
+    else if (a === "alt") admit(pid, freeAlt(S.probs[pid].name));
+    else if (a === "remove") { if (confirm(b.getAttribute("data-n") + " entfernen? Der Name verschwindet aus der Liste und der Auswertung. Das Handy muss sich neu anmelden.")) removeName(b.getAttribute("data-n")); }
     else if (a === "assign") { var sv = T.querySelector('[data-sel="' + pid + '"]').value; if (sv) admit(pid, sv); }
     else if (a === "drop") { delete S.probs[pid]; save(); renderTeach(); }
     else if (a === "kick") { if (confirm(b.getAttribute("data-n") + " abmelden? Das Handy muss sich danach neu anmelden.")) kick(b.getAttribute("data-n")); }
