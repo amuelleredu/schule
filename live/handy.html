@@ -2458,6 +2458,7 @@ document.addEventListener("visibilitychange", reportVis);
 // Timer
 setInterval(function () {
   var el = $("pTimer");
+  if (st && st.ph === "open" && st.tp != null) { el.textContent = "⏸ " + st.tp; el.classList.remove("hidden", "low"); return; }
   if (!st || !st.te || st.ph !== "open") { el.classList.add("hidden"); return; }
   var left = Math.max(0, Math.ceil((st.te - (Date.now() + offset)) / 1000));
   el.textContent = left; el.classList.remove("hidden"); el.classList.toggle("low", left <= 5);
