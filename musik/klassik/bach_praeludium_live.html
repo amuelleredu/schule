@@ -51,8 +51,8 @@ section.review .rtag { font-size: 22px; color: #1b6b2a; font-weight: 700; letter
 #mini .c { font-size: 17px; font-weight: 800; letter-spacing: 3px; margin-top: 4px; }
 #bigqr { position: absolute; inset: 0; background: rgba(244,244,242,.97); z-index: 8; display: flex; align-items: center; justify-content: center; gap: 60px; }
 #bigqr .q { width: 520px; height: 520px; background: #fff; border-radius: 22px; padding: 22px; }
-#bigqr .t { font-size: 40px; font-weight: 800; }
-#bigqr .t b { display: block; font-size: 72px; letter-spacing: 10px; margin-top: 10px; }
+#bigqr .t { position: absolute; left: 24px; bottom: 18px; font-size: 16px; font-weight: 400; color: #999; }
+#bigqr .t b { font-size: 16px; letter-spacing: 2px; margin-left: 6px; font-weight: 600; }
 
 /* Inhaltsfolien (frei gestaltbar) */
 section h1 { font-size: 64px; line-height: 1.05; }
@@ -70,8 +70,9 @@ section .step.shown { opacity: 1; transform: none; pointer-events: auto; }
 .lobby .qr { background: #fff; border-radius: 22px; padding: 22px; width: 430px; height: 430px; }
 .lobby .qr svg { width: 100%; height: 100%; display: block; }
 .lobby .how { font-size: 28px; line-height: 1.5; margin-top: 28px; color: #333; }
-.lobby .code { font-size: 26px; color: #555; margin-top: 18px; }
-.lobby .code b { font-size: 40px; letter-spacing: 6px; color: #1d1d1d; }
+.lobby .code { position: absolute; left: 64px; bottom: 22px; font-size: 16px; color: #999; }
+.lobby .code b { font-size: 16px; letter-spacing: 2px; color: #999; font-weight: 600; }
+.lobby .how b { color: #1d1d1d; }
 .lobby .joined { font-size: 48px; font-weight: 800; margin-top: 30px; }
 .lobby .joined span { font-size: 28px; font-weight: 600; color: #666; }
 
@@ -3100,6 +3101,7 @@ function startShow() {
     $("mini").querySelector(".q").innerHTML = qrSvg(u); $("mini").querySelector(".c").textContent = S.room;
     $("bigqr").querySelector(".q").innerHTML = qrSvg(u); $("bigqr").querySelector("b").textContent = S.room;
     db.ref(".info/connected").on("value", function (s) { $("connWarn").classList.toggle("hidden", s.val() === true); });
+    publishNl();
     roomRef("join").on("child_added", function (s) { handleJoin(s.key, s.val() || {}); });
     roomRef("ans").on("value", function (s) {
       var a = s.val() || {};
@@ -3249,6 +3251,11 @@ function handleJoin(pid, j) {
   else return admit(pid, name);
   save(); renderAll(); renderTeach();
 }
+function publishNl() {
+  if (!S || S.free || OFFLINE) return;
+  var t = {}; S.names.forEach(function (n, i) { if (S.active[n]) t[i] = true; });
+  roomRef("nl").set({ n: S.names, t: t }).catch(function () {}); // ohne neue Regeln: Handys tippen den Namen ein
+}
 function freeName(typed) {
   var t = typed.replace(/\s+/g, " ").trim().slice(0, 25); if (!t) return null;
   t = t.charAt(0).toUpperCase() + t.slice(1);
@@ -3264,9 +3271,9 @@ function admit(pid, name) {
   Object.keys(S.active).forEach(function (n) { if (S.active[n] === pid && n !== name) delete S.active[n]; });
   S.active[name] = pid; S.pid2name[pid] = name; delete S.probs[pid];
   roomRef("rej/" + pid).remove(); roomRef("ok/" + pid).set(name);
-  save(); renderAll(); renderTeach();
+  publishNl(); save(); renderAll(); renderTeach();
 }
-function kick(name) { var pid = S.active[name]; if (!pid) return; delete S.active[name]; roomRef("ok/" + pid).remove(); save(); renderAll(); renderTeach(); }
+function kick(name) { var pid = S.active[name]; if (!pid) return; delete S.active[name]; roomRef("ok/" + pid).remove(); publishNl(); save(); renderAll(); renderTeach(); }
 function closeAway(pid, t) {
   var a = S.awayNow[pid]; if (!a) return; delete S.awayNow[pid];
   if (t - a.from >= AWAY_MIN) S.away.push({ pid: pid, from: a.from, to: t, q: a.q || openKey() });
@@ -3290,7 +3297,7 @@ function renderJoin(el) {
   if (!S) { el.innerHTML = '<h1>' + esc(TITLE) + '</h1>'; return; }
   if (!el.querySelector(".lobby")) {
     el.innerHTML = '<div class="lobby"><div class="qr">' + qrSvg(joinUrl()) + '</div><div><h1>' + esc(TITLE) + '</h1>' +
-      '<div class="how">QR-Code mit der Handy-Kamera scannen<br>und den eigenen Vornamen eingeben.</div>' +
+      '<div class="how">QR-Code scannen.<br>Mit Vornamen einloggen (so wie auf Untis).<br><b>Bitte keine Spitznamen!</b></div>' +
       '<div class="code">Code: <b>' + S.room + '</b></div><div class="joined" id="lobbyN"></div></div></div>';
   }
   el.querySelector("#lobbyN").innerHTML = activeCount() + (S.free ? ' <span>angemeldet</span>' : ' <span>von ' + S.names.length + ' angemeldet</span>');
