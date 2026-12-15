@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>„Kennst du mich?“ – Richtig oder falsch</title>
+<meta name="claude:search" content="Präsentation im Querformat mit zehn Richtig-oder-falsch-Aussagen zur Leseprobe eines Jugendromans über eine Schülerin und ihren KI-Chatbot. Die Klasse stimmt mit Daumen hoch oder runter ab, danach wird die Lösung mit Seitenangabe eingeblendet. Große Schrift für den Beamer, Steuerung per Clicker oder Pfeiltasten. Ein Lesequiz für den Deutschunterricht.">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #e9e8e4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; }
+  #wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: absolute; width: 1280px; height: 720px; background: #fbfaf7; transform-origin: center center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.12); overflow: hidden; user-select: none; }
+  .slide { position: absolute; inset: 0; padding: 90px 110px 80px; display: none; flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; }
+  .step { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+  .step.shown { opacity: 1; transform: none; pointer-events: auto; }
+  b.k { color: #1559b8; font-weight: 700; }
+
+  /* Titel */
+  .title h1 { font-size: 72px; line-height: 1.1; font-weight: 800; letter-spacing: -0.5px; }
+  .title h2 { font-size: 46px; font-weight: 700; color: #1559b8; margin-top: 18px; }
+  .thumbs { display: flex; gap: 60px; margin-top: 70px; font-size: 40px; }
+  .thumbs div { display: flex; align-items: center; gap: 18px; }
+  .thumbs span.e { font-size: 64px; }
+
+  /* Aussagen */
+  .row { display: flex; gap: 50px; align-items: flex-start; }
+  .num { flex: 0 0 auto; width: 96px; height: 96px; border-radius: 50%; background: #1559b8; color: #fff;
+    font-size: 52px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .statement { font-size: 50px; line-height: 1.28; font-weight: 700; padding-top: 6px; }
+  .answer { margin-top: 56px; margin-left: 146px; }
+  .verdict { display: inline-block; font-size: 44px; font-weight: 800; padding: 10px 30px; border-radius: 14px; color: #fff; }
+  .yes { background: #1e7d3a; }
+  .no { background: #b3261e; }
+  .why { font-size: 40px; line-height: 1.35; margin-top: 26px; }
+  .page { color: #6b6b6b; font-size: 32px; white-space: nowrap; }
+
+  /* Schluss */
+  .end h1 { font-size: 64px; font-weight: 800; line-height: 1.2; }
+  .end .thumbs { margin-top: 60px; }
+
+  /* Bedienung */
+  #ui { position: absolute; top: 18px; right: 22px; display: flex; gap: 10px; align-items: center; z-index: 5; }
+  #ui button, .nav { font: inherit; border: 0; cursor: pointer; }
+  #ui button { font-size: 17px; background: #ecebe6; color: #333; padding: 8px 14px; border-radius: 10px; }
+  #counter { font-size: 18px; color: #777; margin-right: 6px; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(0,0,0,.06); color: #555; font-size: 30px; z-index: 5; }
+  #prevBtn { left: 18px; } #nextBtn { right: 18px; }
+  #hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 15px; color: #999; z-index: 5; }
+  #black { position: absolute; inset: 0; background: #000; display: none; z-index: 20; }
+  #portrait { position: fixed; inset: 0; background: #fbfaf7; display: none; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 700; z-index: 50; text-align: center; padding: 30px; }
+  @media (orientation: portrait) and (max-width: 900px) { #portrait { display: flex; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+
+  <section class="slide title">
+    <h1>„Kennst du mich?“</h1>
+    <div class="thumbs">
+      <div><span class="e">👍</span> stimmt</div>
+      <div><span class="e">👎</span> stimmt nicht</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">1</div>
+      <div class="statement">Emma hat die KI vorher nur für Hausaufgaben und Ideen für Instagram und TikTok benutzt.</div></div>
+    <div class="answer step">
+      <span class="verdict yes">✓ stimmt</span>
+      <p class="why">Bisher war Blue nur <b class="k">Hilfe für die Schule</b> und für Ideen für Instagram und TikTok. <span class="page">(S. 10)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">2</div>
+      <div class="statement">Die Reise von Köln nach Bali dauerte 23 Stunden.</div></div>
+    <div class="answer step">
+      <span class="verdict no">✗ stimmt nicht</span>
+      <p class="why">Emma sagt: Die Reise von Köln nach Bali dauerte <b class="k">19 Stunden</b>. <span class="page">(S. 10)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">3</div>
+      <div class="statement">Blue schlägt Emma vor, dem Vater eine WhatsApp zu schicken.</div></div>
+    <div class="answer step">
+      <span class="verdict no">✗ stimmt nicht</span>
+      <p class="why">Emma will eine WhatsApp schicken. Blue sagt: Ein Zettel mit deiner <b class="k">Handschrift</b> ist persönlicher. <span class="page">(S. 13)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">4</div>
+      <div class="statement">Emma will den Zettel nicht auf das Kissen ihres Vaters legen, weil dort auch Lili schläft.</div></div>
+    <div class="answer step">
+      <span class="verdict yes">✓ stimmt</span>
+      <p class="why">Blue schlägt das Kissen vor. Aber dort schläft auch Lili. Darum gibt Emma ihrem Vater den Zettel <b class="k">in die Hand</b>. <span class="page">(S. 12–14)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">5</div>
+      <div class="statement">Der Vater gibt zu, dass er Emmas Chat absichtlich gelesen hat.</div></div>
+    <div class="answer step">
+      <span class="verdict no">✗ stimmt nicht</span>
+      <p class="why">Der Vater sagt, er ist <b class="k">zufällig</b> in Emmas Chat gelandet. Lili meint: vielleicht ein bisschen aus Neugier. <span class="page">(S. 15, 19)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">6</div>
+      <div class="statement">Lili wollte eigentlich gar nicht auf den Berg.</div></div>
+    <div class="answer step">
+      <span class="verdict yes">✓ stimmt</span>
+      <p class="why">Lili wollte nur <b class="k">dem Vater zuliebe</b> auf den Berg gehen. <span class="page">(S. 16)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">7</div>
+      <div class="statement">Emma trinkt das Leitungswasser, obwohl Lili und der Vater sie warnen.</div></div>
+    <div class="answer step">
+      <span class="verdict yes">✓ stimmt</span>
+      <p class="why">Beide sagen: Von dem Wasser bekommt man Bauchweh. Emma trinkt es trotzdem, <b class="k">aus Trotz</b>. <span class="page">(S. 18)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">8</div>
+      <div class="statement">Emma und ihr Vater benutzen die Gratis-Version der KI.</div></div>
+    <div class="answer step">
+      <span class="verdict no">✗ stimmt nicht</span>
+      <p class="why">Der Vater sagt: „Das ist unsere KI, die ich <b class="k">abonniert</b> habe.“ Er bezahlt also dafür. <span class="page">(S. 18)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">9</div>
+      <div class="statement">Die freche Blue antwortet Emma beim Abendessen schriftlich, so wie die normale Blue.</div></div>
+    <div class="answer step">
+      <span class="verdict no">✗ stimmt nicht</span>
+      <p class="why">Emma stellt die Antwort <b class="k">auf laut</b>. Alle am Tisch hören die freche Blue. <span class="page">(S. 22)</span></p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="row"><div class="num">10</div>
+      <div class="statement">Emmas Vater meint, dass eine KI einen immer bestätigt.</div></div>
+    <div class="answer step">
+      <span class="verdict yes">✓ stimmt</span>
+      <p class="why">Der Vater sagt: Die KI ist immer nett und gibt einem recht. Darum wird man leicht <b class="k">abhängig</b>. <span class="page">(S. 24)</span></p>
+    </div>
+  </section>
+
+
+  <div id="ui">
+    <span id="counter"></span>
+    <button id="modeBtn" type="button"></button>
+    <button id="fsBtn" type="button">Vollbild</button>
+  </div>
+  <button class="nav" id="prevBtn" type="button" aria-label="Folie zurück">‹</button>
+  <button class="nav" id="nextBtn" type="button" aria-label="Folie vor">›</button>
+  <div id="hint"></div>
+  <div id="black"></div>
+</div>
+</div>
+<div id="portrait">Bitte quer halten</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur = 0, shown = 0;
+  var MODES = ['steps', 'terms', 'slides'];
+  var LABEL = { steps: 'Schritte', terms: 'Schritte + Begriffe', slides: 'Folien' };
+  var mode = 'steps';
+  try { var m = localStorage.getItem('clickerMode'); if (MODES.indexOf(m) >= 0) mode = m; } catch (e) {}
+
+  function steps(i) { return Array.prototype.slice.call(slides[i].querySelectorAll('.step')); }
+  function apply() {
+    slides.forEach(function (s, i) { s.classList.toggle('active', i === cur); });
+    steps(cur).forEach(function (el, i) { el.classList.toggle('shown', i < shown); });
+    document.getElementById('counter').textContent = (cur + 1) + ' / ' + slides.length;
+    document.getElementById('modeBtn').textContent = 'Clicker: ' + LABEL[mode];
+    document.getElementById('hint').textContent = 'Clicker-Modus: ' + LABEL[mode] + ' · ← → oder Tippen · M = Modus wechseln';
+  }
+  function go(i, full) {
+    if (i < 0 || i >= slides.length) return;
+    cur = i; shown = full ? steps(i).length : 0; apply();
+  }
+  function next() {
+    if (mode === 'slides') return go(cur + 1, true);
+    if (shown < steps(cur).length) { shown++; apply(); } else go(cur + 1, false);
+  }
+  function prev() {
+    if (mode === 'slides') return go(cur - 1, true);
+    if (shown > 0) { shown--; apply(); } else go(cur - 1, true);
+  }
+  function cycleMode() {
+    mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+    try { localStorage.setItem('clickerMode', mode); } catch (e) {}
+    apply();
+  }
+  function toggleFs() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    } catch (e) {}
+  }
+  var black = document.getElementById('black');
+  function blackOn() { black.style.display = 'block'; }
+  function blackOff() { if (black.style.display === 'block') { black.style.display = 'none'; return true; } return false; }
+
+  document.getElementById('modeBtn').addEventListener('click', function (e) { e.stopPropagation(); cycleMode(); this.blur(); });
+  document.getElementById('fsBtn').addEventListener('click', function (e) { e.stopPropagation(); toggleFs(); this.blur(); });
+  document.getElementById('prevBtn').addEventListener('click', function (e) { e.stopPropagation(); go(cur - 1, true); this.blur(); });
+  document.getElementById('nextBtn').addEventListener('click', function (e) { e.stopPropagation(); go(cur + 1, true); this.blur(); });
+
+  stage.addEventListener('click', function (e) {
+    if (blackOff()) return;
+    if (e.target.closest('button')) return;
+    var r = stage.getBoundingClientRect();
+    if ((e.clientX - r.left) / r.width < 0.3) prev(); else next();
+  });
+  black.addEventListener('click', function (e) { e.stopPropagation(); blackOff(); });
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'F5') { e.preventDefault(); toggleFs(); return; }
+    if (k === 'b' || k === 'B' || k === 'w' || k === 'W' || k === '.') {
+      if (black.style.display === 'block') blackOff(); else blackOn(); return;
+    }
+    if (k === 'm' || k === 'M') { cycleMode(); return; }
+    if (['ArrowRight', 'PageDown', 'ArrowDown', ' ', 'Enter'].indexOf(k) >= 0) {
+      e.preventDefault(); if (!blackOff()) next();
+    } else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].indexOf(k) >= 0) {
+      e.preventDefault(); if (!blackOff()) prev();
+    }
+  });
+
+  var tx = null, ty = null;
+  stage.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      e.preventDefault();
+      if (dx < 0) go(cur + 1, true); else go(cur - 1, true);
+    }
+    tx = null;
+  });
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit(); apply();
+})();
+</script>
+</body>
+</html>
